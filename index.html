@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>혼자서도 척척! 생활 기기 연습</title>
+<meta name="claude:search" content="세탁기, 건조기, 냉난방기, 복합기, 파쇄기, 전자레인지를 그림으로 보며 혼자 사용법을 연습하는 학습 앱입니다. 첫 화면에서 기기를 고르면 햄스터 캐릭터 살림이가 상황을 알려 주고, 학생은 버튼을 누르고 끌어 놓고 골라 가며 한 단계씩 따라 합니다. 틀리면 말 힌트와 반짝이는 표시로 도와주고, 끝나면 별점을 보여 줍니다. 생활 기술, 자립 연습, 가전제품 사용법 시뮬레이션입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 통통 튀는 그림책 / IDEA: 비눗방울 친구가 알려주는 빨래 놀이 / PICTURE: 학교 세탁기를 본뜬 둥근 그림 세탁기, 필요한 곳으로 카메라 확대
+   COLOUR and TYPE: 하늘색 바탕, 민트·연노랑·분홍 포인트, Jua 둥근 글꼴 / LAYOUT: 가로 화면은 왼쪽 안내·오른쪽 세탁기, 세로 화면은 위아래 */
+:root{--sky:#dff2ff;--sky2:#bfe4fb;--mint:#a8e6cf;--mint-d:#2f9e7a;--yel:#ffe27a;--pink:#ffb3c7;--ink:#2b3550;--sub:#5d6b86;--red:#f0627a;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background-color:var(--sky);background-image:radial-gradient(circle at 8% 15%,rgba(255,255,255,.7) 0 16px,transparent 17px),radial-gradient(circle at 92% 30%,rgba(255,255,255,.6) 0 26px,transparent 27px),radial-gradient(circle at 80% 88%,rgba(255,255,255,.55) 0 20px,transparent 21px),radial-gradient(circle at 20% 80%,rgba(255,255,255,.5) 0 12px,transparent 13px);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overflow-x:clip}
+button{font-family:inherit;cursor:pointer;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.top h1{font-size:24px;margin:0;flex:1;font-weight:400}
+.ib{border:0;background:#fff;border-radius:18px;min-width:54px;height:54px;font-size:24px;box-shadow:0 4px 0 #b6d6ec}
+.ib:active{transform:translateY(3px);box-shadow:0 1px 0 #b6d6ec}
+.dots{display:flex;gap:6px;flex-wrap:wrap;max-width:45vw}
+.dot{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #b6d6ec}
+.dot.done{background:var(--mint);box-shadow:none}.dot.now{background:var(--yel);box-shadow:0 0 0 3px #fff}
+</style>
+<div class="top"><button class="ib" id="homeB" aria-label="처음 화면으로" style="display:none">🏠</button><h1 id="ttl">🐹 혼자서도 척척!</h1><div class="dots" id="dots"></div><button class="ib" id="vc" aria-label="목소리 바꾸기">🗣️</button><button class="ib" id="snd" aria-label="소리 켜고 끄기">🔊</button></div>
+
+
+<style>
+.home{max-width:1000px;margin:0 auto;padding:6px 16px 30px}
+.hhead{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.hhead svg{width:96px;flex-shrink:0}
+.hhead .bub .q{font-size:clamp(24px,3.2vw,34px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.dev{border:0;background:#fff;border-radius:32px;padding:18px 12px 14px;box-shadow:0 7px 0 #b6d6ec;text-align:center;transition:transform .15s}
+.dev:active{transform:translateY(5px);box-shadow:0 2px 0 #b6d6ec}
+.dev:hover{transform:translateY(-3px)}
+.dev svg{width:min(150px,80%);display:block;margin:0 auto 8px}
+.dev .n{font-size:30px}
+.dev .b{font-size:20px;color:#e0a800;min-height:26px;letter-spacing:2px}
+.hidden{display:none!important}
+</style>
+<section class="home" id="homeV">
+ <div class="hhead"><svg id="hmas" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="bub"><div class="q">안녕! 나는 살림이야.
+오늘은 무엇을 연습해 볼까?</div><div class="s">연습하고 싶은 기기를 눌러 봐.</div></div></div>
+ <div class="grid" id="devs"></div>
+</section>
+
+<style>
+.play{padding:0 16px 20px;max-width:1200px;margin:0 auto}
+@media (min-width:880px) and (orientation:landscape){.play{display:grid;grid-template-columns:minmax(0,1fr) min(560px,calc((100vh - 110px)*.875));gap:20px;align-items:start}}
+.talk{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.mas{width:92px;flex-shrink:0}
+.mas.hop{animation:hop .6s}
+.mas.tilt{animation:tilt .7s}
+@keyframes hop{30%{transform:translateY(-22px) scale(1.05)}60%{transform:translateY(0) scale(.96,1.04)}}
+@keyframes tilt{25%{transform:rotate(-14deg)}75%{transform:rotate(10deg)}}
+.bub{position:relative;flex:1;background:#fff;border-radius:28px;padding:16px 18px;box-shadow:0 5px 0 #b6d6ec}
+.bub:before{content:"";position:absolute;left:-14px;top:30px;border:10px solid transparent;border-right:16px solid #fff;border-left:0}
+.bub .q{font-size:clamp(24px,3vw,32px);line-height:1.3;white-space:pre-line}
+.bub .s{font-size:clamp(17px,2vw,21px);color:var(--sub);margin-top:6px;white-space:pre-line;padding-right:54px}
+.bub .say{position:absolute;right:12px;bottom:-22px;border:0;width:56px;height:56px;border-radius:50%;background:var(--mint);font-size:24px;box-shadow:0 4px 0 var(--mint-d)}
+.hint{display:none;white-space:pre-line;margin:18px 0 10px;background:#fff6cf;border-radius:20px;padding:12px 16px;font-size:clamp(19px,2.2vw,23px);box-shadow:0 4px 0 #f1d36b}
+.hint.on{display:block;animation:pop .3s}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:22px}
+.opt{border:0;background:#fff;border-radius:24px;font-size:clamp(22px,2.6vw,28px);padding:18px 10px;box-shadow:0 6px 0 #b6d6ec}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 #b6d6ec}
+.opt.no{background:#ffe1e7;box-shadow:0 6px 0 #f0a3b2;color:var(--red)}
+.opt.yes{background:#d9f6e9;box-shadow:0 6px 0 #8fd5b8}
+.opt.flash,.basket.flash{animation:glow .9s infinite}
+@keyframes glow{0%,100%{outline:5px solid var(--yel);outline-offset:3px}50%{outline:5px solid transparent}}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.dock{margin-top:22px;display:flex;justify-content:center}
+.basket{border:0;background:#fff;border-radius:28px;padding:10px 22px 6px;box-shadow:0 6px 0 #b6d6ec;touch-action:none;font-size:20px;transition:transform .35s cubic-bezier(.3,1.5,.6,1)}
+.basket svg{width:130px;display:block;margin:0 auto}
+.basket.drag{transition:none;z-index:50;position:relative;box-shadow:0 14px 24px rgba(40,80,120,.25)}
+.basket.sel{outline:5px solid var(--yel)}
+</style>
+<div class="play hidden" id="playV">
+ <div>
+  <div class="talk"><svg class="mas" id="mas" viewBox="0 0 100 100" aria-hidden="true"></svg>
+   <div class="bub"><div class="q" id="q"></div><div class="s" id="s"></div><button class="say" id="say" aria-label="다시 듣기">🔈</button></div></div>
+  <div class="hint" id="hint"></div>
+  <div id="side"></div>
+ </div>
+ <style>
+ .stage{position:relative;width:100%;aspect-ratio:7/8;margin:10px auto 0;background:#fff;border-radius:36px;box-shadow:0 8px 0 #b6d6ec;overflow:hidden}
+ @media (max-width:879px),(orientation:portrait){.stage{width:min(520px,calc((100vh - 330px)*.875),100%)}}
+ @media (min-width:880px) and (orientation:landscape){.stage{margin-top:0}}
+ .stage>svg{width:100%;height:100%;display:block}
+ .k{cursor:pointer}
+ .hit{fill:transparent;stroke:transparent}
+ .flash .hit{animation:hglow .9s infinite}
+ .hover .hit{fill:rgba(255,226,122,.45);stroke:#ffcf33;stroke-width:5}
+ @keyframes hglow{0%,100%{fill:rgba(255,226,122,.5);stroke:#ffcf33;stroke-width:5}50%{fill:rgba(255,226,122,0);stroke:#ffcf33;stroke-width:2}}
+ .knob{transform-box:view-box;transform-origin:345px 112px;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+ .spin{transform-box:view-box;transform-origin:350px 480px;animation:rot 1.2s linear infinite}
+ @keyframes rot{to{transform:rotate(360deg)}}
+ .over{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+ .over.on{display:flex}
+ .mark{position:fixed;transform:translate(-50%,-50%);font-size:56px;pointer-events:none;animation:mk .9s forwards;z-index:80}
+ @keyframes mk{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1.2);opacity:1}80%{opacity:1}100%{opacity:0}}
+ </style>
+ <div class="stage" id="stage">
+  <svg id="wm" viewBox="0 0 700 800" role="img" aria-label="기기 그림"></svg>
+  <div class="over" id="over"></div>
+ </div>
+</div>
+
+<style>
+.toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.8);background:var(--mint);color:#1d4f3f;font-size:34px;padding:20px 38px;border-radius:30px;box-shadow:0 8px 0 var(--mint-d);opacity:0;pointer-events:none;transition:.25s;text-align:center;white-space:pre-line;z-index:90}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.modal{position:fixed;inset:0;background:rgba(40,70,100,.35);display:none;align-items:center;justify-content:center;z-index:95;padding:16px}
+.modal.on{display:flex}
+.mcard{background:#fff;border-radius:34px;padding:24px 28px;text-align:center;max-width:520px;box-shadow:0 10px 0 #b6d6ec;animation:pop .35s}
+.mcard svg{width:120px}
+.mcard p{font-size:clamp(24px,3vw,30px);line-height:1.4;white-space:pre-line;margin:10px 0 18px}
+.big{border:0;border-radius:24px;font-size:26px;padding:16px 36px;background:var(--mint);box-shadow:0 6px 0 var(--mint-d);margin:6px}
+.big.y{background:var(--yel);box-shadow:0 6px 0 #e0b93a}
+</style>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="mcard"><svg id="mmas" viewBox="0 0 100 100"></svg><p id="mtxt"></p><div id="mbtn"></div></div></div>
+
+<script>
+{
+/* =====================================================================
+   선생님이 바꿀 수 있는 값: 코스별 시간 (시간, 분)
+   ===================================================================== */
+const WASH_TIME={std:[1,39],bed:[1,20],wool:[0,55],speed:[0,39],spin:[0,12],rinse:[0,25]};
+const DRY_TIME={std:[1,50],towel:[1,40],bed:[1,30],quick:[0,40],timed:[0,30]};
+
+/* ---------- 공통 도구 ---------- */
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let sound=true,AC=null;
+function tone(seq){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.8})}catch(e){}}
+const sOk=()=>tone([[1047,.09],[1319,.09],[1568,.24]]),sBad=()=>tone([[300,.12],[220,.22]]),sDone=()=>tone([[523,.13],[659,.13],[784,.13],[1047,.3]]),sPop=()=>tone([[880,.06]]),sBeep=()=>tone([[1200,.05]]);
+let VOICES=[],VI=-1;
+function loadVoices(){try{const all=speechSynthesis.getVoices().filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith('ko'));const score=v=>/natural|neural|online/i.test(v.name)?0:/google/i.test(v.name)?1:/yuna|유나|sunhi|heami|injoon/i.test(v.name)?2:3;VOICES=all.sort((a,b)=>score(a)-score(b));const s=LS.get('ppg-voice');const i=VOICES.findIndex(v=>v.name===s);VI=VOICES.length?(i>=0?i:0):-1}catch(e){}}
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+function say(t,done){let fired=false,to=0;const fin=()=>{if(fired)return;fired=true;clearTimeout(to);if(done)done()};let noTTS=true;try{noTTS=!speechSynthesis.getVoices().length}catch(e){}if(!sound||!t||noTTS){if(done)setTimeout(fin,1100);return}try{speechSynthesis.cancel();const clean=t.replace(/[\u{1F000}-\u{1FAFF}←-⯿️"()▲▼⏻]/gu,'');const parts=clean.split(/(?<=[.!?~])\s+|\n+/).map(x=>x.trim()).filter(Boolean);const v=VOICES[VI];const nat=v&&/natural|neural|online|google/i.test(v.name);parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang='ko-KR';u.rate=nat?1:.95;u.pitch=nat?1:1.25;if(v)u.voice=v;if(i===parts.length-1){u.onend=fin;u.onerror=fin}speechSynthesis.speak(u)});to=setTimeout(fin,2000+clean.length*220)}catch(e){fin()}}
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};
+const iya=w=>josa(w,'이야','야').slice(w.length);
+let tT;function toast(m,hold){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);if(!hold)tT=setTimeout(()=>t.classList.remove('on'),1200)}
+function markAt(x,y,ok){const m=document.createElement('div');m.className='mark';m.textContent=ok?'✨':'❌';m.style.left=x+'px';m.style.top=y+'px';document.body.appendChild(m);setTimeout(()=>m.remove(),950)}
+const dsp=t=>`${t[0]}:${String(t[1]).padStart(2,'0')}`;
+const clock=(h,m)=>m===0?`${h}시`:`${h}시 ${m}분`;
+const dur=t=>t[0]===0?`${t[1]}분`:(t[1]===0?`${t[0]}시간`:`${t[0]}시간 ${t[1]}분`);
+const norm=(h,m)=>{h+=Math.floor(m/60);m=((m%60)+60)%60;h=((h-1)%12+12)%12+1;return[h,m]};
+
+/* ---------- 살림이 (햄스터) ---------- */
+function mascot(mood){
+ const D='#4a1b0c';
+ const eyes=mood==='ok'?`<path d="M34 50 Q39 44 44 50 M56 50 Q61 44 66 50" stroke="${D}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+  :mood==='oops'?`<path d="M32 44 L43 40 M68 44 L57 40" stroke="${D}" stroke-width="3" stroke-linecap="round"/><circle cx="39" cy="52" r="4" fill="${D}"/><circle cx="61" cy="52" r="4" fill="${D}"/>`
+  :`<circle cx="39" cy="50" r="5" fill="${D}"/><circle cx="61" cy="50" r="5" fill="${D}"/><circle cx="40.6" cy="48" r="1.8" fill="#fff"/><circle cx="62.6" cy="48" r="1.8" fill="#fff"/>`;
+ const mouth=mood==='oops'?`<path d="M44 66 Q50 61 56 66" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  :mood==='think'?`<circle cx="50" cy="65" r="3.2" fill="${D}"/>`
+  :`<path d="M44 62 Q47 66 50 62 Q53 66 56 62" stroke="${D}" stroke-width="2.6" fill="none" stroke-linecap="round"/>${mood==='ok'?`<path d="M45 64 Q50 72 55 64Z" fill="#ff8fa8"/>`:''}`;
+ const extra=mood==='oops'?`<path d="M80 24 q4 6 0 9 q-4 -3 0 -9Z" fill="#8fd0f5"/>`:mood==='think'?`<text x="90" y="44" font-size="16" fill="#c76a3a" font-weight="bold">?</text>`:'';
+ return `<ellipse cx="50" cy="96" rx="26" ry="3.5" fill="#d9b8a6" opacity=".55"/>
+ <circle cx="24" cy="22" r="10" fill="#f0a77f" stroke="#a5532a" stroke-width="2.5"/><circle cx="24" cy="22" r="5" fill="#f9c9cf"/>
+ <circle cx="76" cy="22" r="10" fill="#f0a77f" stroke="#a5532a" stroke-width="2.5"/><circle cx="76" cy="22" r="5" fill="#f9c9cf"/>
+ <ellipse cx="50" cy="56" rx="40" ry="38" fill="#fff4ee" stroke="#a5532a" stroke-width="2.5"/>
+ <path d="M12 50 Q14 24 50 18 Q86 24 88 50 Q78 34 62 36 Q50 30 38 36 Q22 34 12 50Z" fill="#f0a77f"/>
+ <ellipse cx="50" cy="60" rx="4" ry="3" fill="#e0607e"/>
+ ${eyes}${mouth}
+ <ellipse cx="27" cy="62" rx="7" ry="4.5" fill="#ffc2d1"/><ellipse cx="73" cy="62" rx="7" ry="4.5" fill="#ffc2d1"/>
+ <path d="M30 76 H70 L74 92 Q50 98 26 92Z" fill="#8fc8f2" stroke="#3a7fc0" stroke-width="2.2"/>
+ <path d="M30 76 Q50 70 70 76" stroke="#3a7fc0" stroke-width="2.2" fill="none"/><rect x="42" y="82" width="16" height="8" rx="2" fill="#fff" opacity=".85"/>
+ <ellipse cx="28" cy="84" rx="6" ry="5" fill="#f0a77f" stroke="#a5532a" stroke-width="2"/><ellipse cx="72" cy="84" rx="6" ry="5" fill="#f0a77f" stroke="#a5532a" stroke-width="2"/>${extra}`;
+}
+function setMood(m,anim){const el=$('#mas');el.innerHTML=mascot(m);el.classList.remove('hop','tilt');void el.offsetWidth;if(anim)el.classList.add(anim)}
+
+/* ---------- 옷 그림 ---------- */
+const TSHIRT='M28 14 L10 24 L4 40 L17 44 L20 35 L20 72 L60 72 L60 35 L63 44 L76 40 L70 24 L52 14 Q40 24 28 14Z';
+const PANTS='M20 10 H60 L65 74 H46 L40 34 L34 74 H15 Z';
+const KNITP='M26 12 L8 22 L4 66 L15 68 L20 36 L20 72 L60 72 L60 36 L65 68 L76 66 L72 22 L54 12 Q40 22 26 12Z';
+function cloth(kind,c,st){
+ const S=(d,x='')=>`<svg viewBox="0 0 80 80"><path d="${d}" fill="${c}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>${x}</svg>`;
+ if(kind==='towel')return `<svg viewBox="0 0 80 80"><rect x="8" y="16" width="64" height="48" rx="7" fill="${c}" stroke="${st}" stroke-width="3"/><rect x="8" y="24" width="64" height="6" fill="${st}" opacity=".5"/><rect x="8" y="50" width="64" height="6" fill="${st}" opacity=".5"/><path d="M14 64 v6 M22 64 v6 M30 64 v6 M38 64 v6 M46 64 v6 M54 64 v6 M62 64 v6" stroke="${st}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+ if(kind==='sock')return S('M30 8 H50 V44 Q50 52 58 55 L66 59 Q75 65 69 72 Q62 78 52 72 L32 61 Q25 56 27 48 Z',`<rect x="30" y="8" width="20" height="8" fill="${st}" opacity=".5"/>`);
+ if(kind==='collar')return S(TSHIRT,`<path d="M28 14 L36 26 L40 18 L44 26 L52 14" fill="${c}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="36" r="2.4" fill="${st}"/><circle cx="40" cy="48" r="2.4" fill="${st}"/><circle cx="40" cy="60" r="2.4" fill="${st}"/>`);
+ if(kind==='hoodie')return `<svg viewBox="0 0 80 80"><path d="M28 16 Q28 2 40 2 Q52 2 52 16" fill="${c}" stroke="${st}" stroke-width="3"/><path d="${TSHIRT}" fill="${c}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="50" width="24" height="12" rx="4" fill="none" stroke="${st}" stroke-width="2.5"/><path d="M36 18 v12 M44 18 v12" stroke="${st}" stroke-width="2" stroke-linecap="round"/></svg>`;
+ if(kind==='briefs')return S('M10 20 H70 L66 33 Q52 40 46 62 H34 Q28 40 14 33 Z',`<rect x="10" y="20" width="60" height="6" fill="${st}" opacity=".45"/>`);
+ if(kind==='boxers')return S('M12 16 H68 L72 64 H46 L40 42 L34 64 H8 Z',`<rect x="12" y="16" width="56" height="7" fill="${st}" opacity=".45"/><path d="M22 23 V60 M58 23 V60 M10 40 H70" stroke="${st}" stroke-width="1.5" opacity=".5"/>`);
+ if(kind==='bra')return `<svg viewBox="0 0 80 80"><path d="M22 34 L26 12 M58 34 L54 12" stroke="${st}" stroke-width="3" stroke-linecap="round"/><path d="M8 52 Q10 30 26 30 Q38 30 40 50 Q42 30 54 30 Q70 30 72 52 Z" fill="${c}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><rect x="6" y="50" width="68" height="8" rx="3" fill="${c}" stroke="${st}" stroke-width="3"/></svg>`;
+ if(kind==='knit')return S(KNITP,`<path d="M20 64 H60 M4 60 L15 62 M76 60 L65 62" stroke="${st}" stroke-width="3"/><path d="M26 34 l5 6 l5 -6 l5 6 l5 -6 l5 6 l5 -6 M26 48 l5 6 l5 -6 l5 6 l5 -6 l5 6 l5 -6" fill="none" stroke="${st}" stroke-width="2"/>`);
+ if(kind.slice(0,3)==='mw_')return `<svg viewBox="0 0 80 80">${MWI[kind]}</svg>`;
+ if(kind==='paperA4')return `<svg viewBox="0 0 80 80"><rect x="18" y="6" width="44" height="62" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><path d="M26 20 H54 M26 30 H54 M26 40 H48 M26 50 H54" stroke="#9aa7b7" stroke-width="3" stroke-linecap="round"/></svg>`;
+ if(kind==='receipt')return `<svg viewBox="0 0 80 80"><path d="M24 6 H56 V70 l-5 -4 l-5 4 l-5 -4 l-5 4 l-5 -4 l-5 4 Z" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><path d="M30 18 H50 M30 28 H50 M30 38 H44 M30 52 H50" stroke="#9aa7b7" stroke-width="3"/></svg>`;
+ if(kind==='envelope')return `<svg viewBox="0 0 80 80"><rect x="8" y="18" width="64" height="44" rx="3" fill="#f3d9a4" stroke="#c9a06b" stroke-width="3"/><path d="M8 20 L40 44 L72 20" fill="none" stroke="#c9a06b" stroke-width="3"/></svg>`;
+ if(kind==='clipdoc')return `<svg viewBox="0 0 80 80"><rect x="18" y="10" width="44" height="62" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><path d="M26 30 H54 M26 40 H54 M26 50 H48" stroke="#9aa7b7" stroke-width="3"/><path d="M30 24 V6 a5 5 0 0 1 10 0 V22 a3 3 0 0 1 -6 0 V10" fill="none" stroke="#6f7a89" stroke-width="3"/></svg>`;
+ if(kind==='staple')return `<svg viewBox="0 0 80 80"><rect x="18" y="10" width="44" height="62" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><rect x="14" y="6" width="44" height="62" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><path d="M20 16 L30 8" stroke="#6f7a89" stroke-width="4"/><path d="M22 30 H50 M22 40 H50" stroke="#9aa7b7" stroke-width="3"/></svg>`;
+ if(kind==='coin')return `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="26" fill="#f2c36b" stroke="#c9973a" stroke-width="4"/><circle cx="40" cy="40" r="18" fill="none" stroke="#c9973a" stroke-width="2"/><text x="40" y="46" text-anchor="middle" font-size="16" fill="#8a6420">100</text></svg>`;
+ if(kind==='bag')return `<svg viewBox="0 0 80 80"><path d="M18 24 H62 L66 72 H14 Z" fill="rgba(200,225,245,.7)" stroke="#8aa0b8" stroke-width="3"/><path d="M28 24 Q28 8 34 10 M52 24 Q52 8 46 10" fill="none" stroke="#8aa0b8" stroke-width="3"/></svg>`;
+ if(kind==='tank')return S('M26 8 Q40 30 54 8 L60 8 Q60 22 66 28 L66 72 H14 L14 28 Q20 22 20 8 Z');
+ if(kind==='swim')return S('M24 8 L30 8 Q40 26 50 8 L56 8 L58 34 Q62 50 56 60 L48 72 H32 L24 60 Q18 50 22 34 Z',`<path d="M24 44 Q40 52 56 44" stroke="${st}" stroke-width="2.5" fill="none"/>`);
+ if(kind==='mat')return `<svg viewBox="0 0 80 80"><rect x="6" y="16" width="68" height="48" rx="12" fill="${c}" stroke="${st}" stroke-width="3"/>${[0,1,2].map(r=>[0,1,2,3,4].map(i=>`<circle cx="${17+i*11.5}" cy="${28+r*12}" r="3" fill="${st}" opacity=".55"/>`).join('')).join('')}<path d="M10 64 v6 M18 64 v6 M26 64 v6 M34 64 v6 M42 64 v6 M50 64 v6 M58 64 v6 M66 64 v6" stroke="${st}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+ if(kind==='shoe')return `<svg viewBox="0 0 80 80"><path d="M6 52 Q8 32 22 32 L38 26 Q46 40 60 44 Q74 47 74 56 L74 60 H6 Z" fill="${c}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><rect x="5" y="58" width="70" height="9" rx="4" fill="#fff" stroke="${st}" stroke-width="3"/><path d="M30 34 l6 6 M36 32 l6 6 M42 34 l6 6" stroke="${st}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+ if(kind==='shirt')return `<svg viewBox="0 0 80 80"><path d="${TSHIRT}" fill="${c}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><path d="M28 14 Q40 24 52 14" fill="none" stroke="${st}" stroke-width="3"/></svg>`;
+ return `<svg viewBox="0 0 80 80"><path d="${PANTS}" fill="${c}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="10" width="40" height="7" fill="${st}" opacity=".45"/>${c==='#4a79c0'?'<path d="M24 20 Q30 26 36 20 M44 20 Q50 26 56 20" stroke="#f2c36b" stroke-width="2" fill="none"/>':''}</svg>`;
+}
+const CW='#ffffff',WS='#9fb3c8';
+const BASKET=`<svg viewBox="0 0 120 80"><ellipse cx="60" cy="22" rx="46" ry="10" fill="#fff" stroke="#c99a6b" stroke-width="3"/><path d="M28 20 q8 -16 22 -6 q10 -14 24 -2 q12 -10 20 6" fill="#f3f6fa" stroke="#b9c6d4" stroke-width="2.5"/><path d="M14 22 L22 72 Q60 80 98 72 L106 22 Q60 34 14 22Z" fill="#f4c995" stroke="#c99a6b" stroke-width="3"/><path d="M24 38 Q60 48 96 38 M27 54 Q60 63 93 54" stroke="#c99a6b" stroke-width="2.5" fill="none"/></svg>`;
+const RACK=`<svg viewBox="0 0 120 80"><path d="M20 76 L60 8 L100 76" stroke="#8aa0b8" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M33 54 H87 M44 36 H76" stroke="#8aa0b8" stroke-width="4" stroke-linecap="round"/><path d="M38 54 v14 h14 v-14 M64 54 v12 h16 v-12" fill="#ffc2d1" stroke="#d77f98" stroke-width="2.5"/><path d="M48 36 v10 h22 v-10" fill="#9cc3f2" stroke="#4f7fc0" stroke-width="2.5"/></svg>`;
+const BLANKET=`<svg viewBox="0 0 120 80"><rect x="14" y="44" width="92" height="28" rx="12" fill="#f7fbff" stroke="#9fb3c8" stroke-width="3"/><rect x="18" y="22" width="84" height="26" rx="12" fill="#ffffff" stroke="#9fb3c8" stroke-width="3"/><path d="M30 30 h60 M30 56 h60" stroke="#c9d6e3" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/></svg>`;
+function tint(svg,ld){if(ld==='c')return svg.replace(/#f4c995/g,'#ffc2d1').replace(/#c99a6b/g,'#e08aa2');if(ld==='u')return svg.replace(/#f4c995/g,'#e3d6ff').replace(/#c99a6b/g,'#9d85d6');return svg}
+const DROPS='<path d="M30 40 q-5 8 0 11 q5 -3 0 -11Z M60 46 q-5 8 0 11 q5 -3 0 -11Z M90 40 q-5 8 0 11 q5 -3 0 -11Z M45 74 q-4 6 0 9 q4 -3 0 -9Z M78 74 q-4 6 0 9 q4 -3 0 -9Z" fill="#5ec2ff" stroke="#2f8fd0" stroke-width="1.5"/>';
+const FOAM='<g fill="#fff" stroke="#8fc9ef" stroke-width="2"><circle cx="34" cy="10" r="7"/><circle cx="48" cy="6" r="5"/><circle cx="70" cy="8" r="8"/><circle cx="86" cy="12" r="5"/></g>';
+const withX=(svg,x)=>svg.replace('</svg>',x+'</svg>').replace('viewBox="0 0 120 80"','viewBox="0 -10 120 96"');
+
+/* ---------- 끌기 도우미 ---------- */
+function draggable(el,targets,onDrop,onTapSelect){
+ el.addEventListener('pointerdown',e=>{
+  if(M.busy)return;e.preventDefault();const sx=e.clientX,sy=e.clientY;let moved=false;el.setPointerCapture(e.pointerId);
+  const over=(x,y)=>targets().find(t=>{const r=t.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});
+  const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.hypot(dx,dy)>8){moved=true;el.classList.add('drag')}if(moved){el.style.transform=`translate(${dx}px,${dy}px) scale(1.05)`;targets().forEach(t=>t.classList.toggle('hover',t===over(ev.clientX,ev.clientY)))}};
+  const up=ev=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);targets().forEach(t=>t.classList.remove('hover'));
+   if(!moved){onTapSelect(el);return}
+   const t=over(ev.clientX,ev.clientY);el.classList.remove('drag');
+   if(t&&onDrop(el,t,ev))return;el.style.transform='';};
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ });
+}
+
+/* ---------- 상황 고르기: 바로 전 판과 겹치지 않게 ---------- */
+function pickNR(id,all,fields){
+ const last=LS.get('ppg-last-'+id);
+ const ok=last?all.filter(c=>fields.every(f=>c[f]!==last[f])):all;
+ const pool=ok.length?ok:all;const ks=[...new Set(pool.map(c=>c.k))];const k=pick(ks);const sc=pick(pool.filter(c=>c.k===k));
+ const rec={};fields.forEach(f=>rec[f]=sc[f]);LS.set('ppg-last-'+id,rec);return sc;
+}
+
+/* =====================================================================
+   세탁기·건조기 공통 그림
+   ===================================================================== */
+const KX=345,KY=112,LY=[70,88,106,124,142,160];
+let LPOS={};
+function holes(){let h='';for(let r=40;r<=120;r+=26)for(let a=0;a<360;a+=360/Math.round(r/7)){const x=350+r*Math.cos(a*Math.PI/180),y=480+r*Math.sin(a*Math.PI/180);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#55606f"/>`}return h}
+function drawMachine(cfg){
+ LPOS={[cfg.top[0]]:[KX,46]};
+ let lbl=`<g class="k" data-k="${cfg.top[0]}"><rect class="hit" x="${KX-48}" y="30" width="96" height="24" rx="8"/><text x="${KX}" y="48" text-anchor="middle" font-size="15" fill="#2b3550">${cfg.top[1]}</text></g>`;
+ cfg.L.forEach(([k,t],i)=>{const y=LY[i];LPOS[k]=[278,y];lbl+=`<g class="k" data-k="${k}"><rect class="hit" x="200" y="${y-13}" width="82" height="17" rx="6"/><text x="272" y="${y}" text-anchor="end" font-size="12" fill="#2b3550">${t}</text><line x1="274" y1="${y-4}" x2="285" y2="${y-4}" stroke="#9aa6b8" stroke-width="1.5"/></g>`});
+ cfg.R.forEach(([k,t],i)=>{const y=LY[i];LPOS[k]=[412,y];lbl+=`<g class="k" data-k="${k}"><rect class="hit" x="404" y="${y-13}" width="76" height="17" rx="6"/><line x1="405" y1="${y-4}" x2="415" y2="${y-4}" stroke="#9aa6b8" stroke-width="1.5"/><text x="418" y="${y}" font-size="12" fill="#2b3550">${t}</text></g>`});
+ const btn=(k,x,inner)=>`<g class="k" data-k="${k}"><rect x="${x}" y="118" width="33" height="34" rx="9" fill="#3a4252"/>${inner}<rect class="hit" x="${x-3}" y="115" width="39" height="40" rx="10"/></g>`;
+ $('#wm').innerHTML=`<defs>
+  <radialGradient id="glass" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${cfg.glass[0]}"/><stop offset=".6" stop-color="${cfg.glass[1]}"/><stop offset="1" stop-color="${cfg.glass[2]}"/></radialGradient>
+  <radialGradient id="knobg" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d3dbe4"/><stop offset="1" stop-color="#a7b3c2"/></radialGradient>
+  <linearGradient id="bodyg" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef4f9"/></linearGradient>
+  <radialGradient id="drumg" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#a3adba"/><stop offset="1" stop-color="#6f7a89"/></radialGradient></defs>
+ <rect x="0" y="0" width="700" height="800" fill="#f3faff"/>
+ <ellipse cx="350" cy="782" rx="300" ry="14" fill="#cfe3f1"/>
+ <rect x="40" y="22" width="620" height="752" rx="44" fill="url(#bodyg)" stroke="#c4d4e3" stroke-width="5"/>
+ <line x1="44" y1="196" x2="656" y2="196" stroke="#d3dfeb" stroke-width="4"/>
+ <g class="k" data-k="drawer"><rect x="66" y="62" width="136" height="64" rx="14" fill="#f7fbff" stroke="#c4d4e3" stroke-width="4"/><rect x="82" y="96" width="104" height="18" rx="9" fill="#dfe8f1"/><text x="134" y="88" text-anchor="middle" font-size="13" fill="#7d8aa0">${cfg.drawer}</text><g id="tankW" style="display:none"><circle cx="186" cy="76" r="9" fill="#5ec2ff"/><text x="186" y="80" text-anchor="middle" font-size="11" fill="#fff">!</text></g><rect class="hit" x="60" y="56" width="148" height="76" rx="16"/></g>
+ ${lbl}
+ <circle cx="${KX}" cy="${KY}" r="58" fill="#3a4252"/>
+ ${Array.from({length:24},(_,i)=>{const a=i*15*Math.PI/180;return `<line x1="${(KX+50*Math.cos(a)).toFixed(1)}" y1="${(KY+50*Math.sin(a)).toFixed(1)}" x2="${(KX+55*Math.cos(a)).toFixed(1)}" y2="${(KY+55*Math.sin(a)).toFixed(1)}" stroke="#c9d2dd" stroke-width="2"/>`}).join('')}
+ <g class="knob" id="knob"><circle cx="${KX}" cy="${KY}" r="42" fill="url(#knobg)" stroke="#9aa7b7" stroke-width="2"/><line x1="${KX+10}" y1="${KY}" x2="${KX+36}" y2="${KY}" stroke="#ffcf33" stroke-width="7" stroke-linecap="round"/></g>
+ <rect x="488" y="50" width="148" height="118" rx="14" fill="#1e2430"/>
+ <rect x="496" y="58" width="132" height="48" rx="9" fill="#0d1016"/>
+ <text id="disp" x="562" y="93" text-anchor="middle" font-size="30" fill="#ff7a4d" font-family="Courier New,monospace" font-weight="700"></text>
+ ${btn('start',494,`<path d="M503 127 L503 143 L514 135Z M517 127 h3 v16 h-3Z M523 127 h3 v16 h-3Z" fill="#fff"/>`)}
+ ${btn(cfg.b2[0],530,`<text x="546.5" y="140" text-anchor="middle" font-size="${cfg.b2[1].length>3?8.5:10}" fill="#fff">${cfg.b2[1]}</text>`)}
+ ${btn(cfg.b3[0],566,`<text x="582.5" y="140" text-anchor="middle" font-size="10" fill="#fff">${cfg.b3[1]}</text>`)}
+ ${btn('power',602,`<path d="M612.5 128 a8 8 0 1 0 12 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><line x1="618.5" y1="124" x2="618.5" y2="134" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`)}
+ <text x="510" y="166" text-anchor="middle" font-size="8.5" fill="#aeb8c6">동작/일시정지</text><text x="618" y="166" text-anchor="middle" font-size="8.5" fill="#aeb8c6">전원</text>
+ <text x="562" y="42" text-anchor="middle" font-size="12" fill="#5d6b86" id="plabel"></text>
+ ${cfg.levels?`<g id="lvl" style="display:none"><text x="508" y="190" font-size="10" fill="#7d8aa0" text-anchor="end">건조</text>${["약","표준","강"].map((t,i)=>`<rect id="lvb${i}" x="${512+i*40}" y="176" width="36" height="20" rx="10" fill="#eef3f8"/><text id="lvt${i}" x="${530+i*40}" y="191" text-anchor="middle" font-size="12" fill="#7d8aa0">${t}</text>`).join("")}</g>`:""}
+ <circle cx="350" cy="480" r="205" fill="#e8eef4" stroke="#c4d4e3" stroke-width="5"/>
+ <circle cx="350" cy="480" r="165" fill="#b9c3cf"/>
+ <circle cx="350" cy="480" r="148" fill="url(#drumg)"/>
+ ${holes()}
+ <g id="clothes" style="display:none"><g id="cspin">
+  <path d="M300 520 q20 -40 60 -20 q30 20 10 50 q-40 25 -70 -30z" fill="#ffffff" stroke="#c9d3de" stroke-width="3"/>
+  <path d="M360 440 q40 -10 50 25 q5 30 -35 30 q-35 -5 -15 -55z" fill="#f7f9fb" stroke="#c9d3de" stroke-width="3"/>
+  <path d="M290 440 q25 -30 55 -5 q10 25 -25 35 q-35 0 -30 -30z" fill="#eef3f8" stroke="#c9d3de" stroke-width="3"/></g></g>
+ <g class="k" data-k="drum"><circle class="hit" cx="350" cy="480" r="160"/></g>
+ ${cfg.filter?`<g id="filterG" class="k" data-k="filter"><rect x="285" y="588" width="130" height="34" rx="10" fill="#f4f8fc" stroke="#8fa3b8" stroke-width="3"/><path d="M297 597 H403 M297 605 H403 M297 613 H403" stroke="#c4d0dc" stroke-width="2"/><g id="dust"><ellipse cx="320" cy="604" rx="18" ry="9" fill="#b8b1a8"/><ellipse cx="352" cy="601" rx="22" ry="10" fill="#c7c0b6"/><ellipse cx="384" cy="606" rx="16" ry="8" fill="#b0a89e"/></g><text x="350" y="640" text-anchor="middle" font-size="13" fill="#5d6b86">먼지 필터</text><rect class="hit" x="278" y="582" width="144" height="64" rx="12"/></g>`:''}
+ <g id="doorC" style="display:none" class="k" data-k="door"><circle cx="350" cy="480" r="168" fill="#dfe7ef" stroke="#b6c4d3" stroke-width="5"/><circle cx="350" cy="480" r="130" fill="url(#glass)" opacity=".93"/><ellipse cx="300" cy="420" rx="46" ry="22" fill="#fff" opacity=".45" transform="rotate(-35 300 420)"/><circle cx="410" cy="545" r="10" fill="#fff" opacity=".35"/><circle cx="388" cy="568" r="6" fill="#fff" opacity=".35"/><rect x="510" y="460" width="14" height="44" rx="7" fill="#c4d0dc"/><circle class="hit" cx="350" cy="480" r="172"/></g>
+ <g id="doorO" class="k" data-k="door"><ellipse cx="118" cy="480" rx="92" ry="168" fill="#dfe7ef" stroke="#b6c4d3" stroke-width="5"/><ellipse cx="118" cy="480" rx="68" ry="128" fill="url(#glass)" opacity=".8"/><ellipse cx="100" cy="430" rx="14" ry="30" fill="#fff" opacity=".45"/><rect x="186" y="420" width="18" height="24" rx="5" fill="#b6c4d3"/><rect x="186" y="516" width="18" height="24" rx="5" fill="#b6c4d3"/><ellipse class="hit" cx="118" cy="480" rx="98" ry="174"/></g>
+ <rect x="510" y="700" width="110" height="52" rx="10" fill="none" stroke="#d3dfeb" stroke-width="4"/>
+ <text x="90" y="745" font-size="22" fill="#b3c2d2">${cfg.name}</text>
+ ${cfg.tray?`<g id="tray" style="display:none">
+  <rect x="50" y="118" width="190" height="196" rx="18" fill="#f4f8fc" stroke="#aebfd0" stroke-width="5"/>
+  <g class="k" data-k="main"><rect x="62" y="130" width="92" height="150" rx="12" fill="#e6eef6" stroke="#c4d4e3" stroke-width="3"/><text x="108" y="200" text-anchor="middle" font-size="14" fill="#2b3550">본세탁용</text><text x="108" y="218" text-anchor="middle" font-size="14" fill="#2b3550">세제</text><rect class="hit" x="60" y="128" width="96" height="154" rx="12"/></g>
+  <g class="k" data-k="soft"><rect x="162" y="130" width="68" height="70" rx="12" fill="#9cc3f2" stroke="#6f9fdc" stroke-width="3"/><line x1="168" y1="148" x2="224" y2="148" stroke="#2b3550" stroke-width="2" stroke-dasharray="4 3"/><text x="196" y="145" text-anchor="middle" font-size="9" fill="#2b3550">MAX</text><text x="196" y="170" text-anchor="middle" font-size="11" fill="#2b3550">섬유</text><text x="196" y="185" text-anchor="middle" font-size="11" fill="#2b3550">유연제</text><rect class="hit" x="160" y="128" width="72" height="74" rx="12"/></g>
+  <g class="k" data-k="pre"><rect x="162" y="206" width="68" height="74" rx="12" fill="#e6eef6" stroke="#c4d4e3" stroke-width="3"/><text x="196" y="238" text-anchor="middle" font-size="11" fill="#2b3550">애벌세탁용</text><text x="196" y="254" text-anchor="middle" font-size="11" fill="#2b3550">세제</text><rect class="hit" x="160" y="204" width="72" height="78" rx="12"/></g>
+  <g class="k" data-k="trayF"><rect x="50" y="288" width="190" height="26" rx="10" fill="#dfe8f1" stroke="#aebfd0" stroke-width="3"/><text x="145" y="306" text-anchor="middle" font-size="11" fill="#5d6b86">서랍 앞 (밀어서 닫기)</text><rect class="hit" x="46" y="284" width="198" height="34" rx="12"/></g>
+ </g>`:''}`;
+}
+const MV={full:[0,0,700,800],dial:[200,-60,290,331],panel:[468,15,176,201],drawer:[10,40,260,297],filter:[200,400,300,343]};
+const CLR={w:['#ffffff','#f7f9fb','#eef3f8'],b:['#ffffff','#f7f9fb','#eef3f8'],c:['#f0627a','#ffd84d','#6cc08b'],u:['#ffc2d1','#d9c6ff','#9cc3f2'],m:['#9cc3f2','#ffd84d','#f0627a']};
+const mc={
+ door(open){$('#doorO').style.display=open?'':'none';$('#doorC').style.display=open?'none':'';const f=$('#filterG');if(f)f.style.display=open?'':'none'},
+ load(v,ld){$('#clothes').style.display=v?'':'none';if(v){const c=CLR[ld]||CLR.w;[...document.querySelectorAll('#cspin path')].forEach((p,i)=>p.setAttribute('fill',c[i%3]))}},
+ tray(open){const t=$('#tray');if(t)t.style.display=open?'':'none'},
+ disp(t){$('#disp').textContent=t||''},
+ knob(k,name){const [x,y]=LPOS[k];const a=Math.atan2(y-KY,x-KX)*180/Math.PI;$('#knob').style.transform=`rotate(${a}deg)`;$('#plabel').textContent=name||''},
+ run(v){$('#cspin').classList.toggle('spin',v)},
+ lv(i){const g=$('#lvl');if(!g)return;g.style.display=i<0?'none':'';for(let j=0;j<3;j++){$('#lvb'+j).setAttribute('fill',j===i?'#ffe27a':'#eef3f8');$('#lvt'+j).setAttribute('fill',j===i?'#2b3550':'#7d8aa0')}},
+ reset(){mc.door(true);mc.load(false);mc.tray(false);mc.disp('');mc.run(false);$('#knob').style.transform='';$('#plabel').textContent=''}
+};
+function timeStep(T,k,word){return {t:'choice',v:'panel',make:s=>{
+ const ct=T[k],[nh,nm]=M.now,[eh,em]=norm(nh+ct[0],nm+ct[1]),right=clock(eh,em);
+ const c=[];if(nm+ct[1]>=60)c.push(clock(...norm(nh+ct[0],(nm+ct[1])%60)));if(ct[0]>0)c.push(clock(...norm(nh,nm+ct[1])));c.push(clock(...norm(eh,em+10)),clock(...norm(eh,em-10)),clock(...norm(eh,em+20)));
+ const opts=shuffle([right,...[...new Set(c.filter(x=>x!==right))].slice(0,2)]);
+ Object.assign(s,{q:`지금은 ${josa(clock(nh,nm),'이야','야')}.\n${josa(word,'은','는')} 언제 끝날까?`,s:`🕒 지금 ${clock(nh,nm)}  +  ⏳ 남은 시간 ${dur(ct)}`,opts,a:opts.indexOf(right),h:ct[0]>0?'지금 시각에 남은 시간을 더해 봐. 60분이 넘으면 1시간이 늘어나.':'지금 시각의 "분"에 남은 시간을 더해 봐. 60분이 넘으면 1시간이 늘어나.',ok:`${right}에 끝나!`});
+}}}
+const startNow=()=>{M.now=[1+Math.floor(Math.random()*10),5*Math.floor(Math.random()*12)]};
+
+/* =====================================================================
+   1. 세탁기
+   ===================================================================== */
+const WASH_NAMES={std:'표준세탁',bed:'이불',wool:'란제리/울',speed:'스피드워시',spin:'탈수',rinse:'헹굼+탈수',baby:'아기옷',quiet:'조용조용',color:'컬러케어',soak:'찌든때(불림)',boil:'알뜰삶음',func:'기능성의류',cold:'찬물세탁',drawer:'세제 서랍',drum:'세탁통',door:'세탁기 문',start:'동작/일시정지 버튼',power:'전원 버튼',spinB:'탈수 버튼',temp:'물온도 버튼',main:'본세탁용 세제 칸',soft:'섬유유연제 칸',pre:'애벌세탁용 세제 칸',trayF:'서랍 앞'};
+const WPOOL=[
+ {id:'wt',n:'흰 수건',k:'towel',c:CW,s:WS,bin:'w',h:'흰 수건은 하얀색이야. 흰 빨래 바구니에 넣어 줘.'},
+ {id:'ws',n:'흰 티셔츠',k:'shirt',c:CW,s:WS,bin:'w',h:'흰 티셔츠는 하얀색이야. 흰 빨래 바구니에 넣어 줘.'},
+ {id:'wp',n:'흰 바지',k:'pants',c:CW,s:WS,bin:'w',h:'흰 바지는 하얀색이야. 흰 빨래 바구니에 넣어 줘.'},
+ {id:'wk',n:'흰 양말',k:'sock',c:CW,s:WS,bin:'w',h:'흰 양말은 하얀색이야. 흰 빨래 바구니에 넣어 줘.'},
+ {id:'wb',n:'흰 셔츠',k:'collar',c:CW,s:WS,bin:'w',h:'흰 셔츠는 하얀색이야. 흰 빨래 바구니에 넣어 줘.'},
+ {id:'rs',n:'빨간 티셔츠',k:'shirt',c:'#f0627a',s:'#b83a52',bin:'c',h:'빨간색은 색깔 옷이야. 색깔 빨래 바구니에 넣어 줘.'},
+ {id:'yt',n:'노란 수건',k:'towel',c:'#ffd84d',s:'#c9a224',bin:'c',h:'노란색은 색깔 옷이야. 색깔 빨래 바구니에 넣어 줘.'},
+ {id:'jp',n:'청바지',k:'pants',c:'#4a79c0',s:'#2c4f86',bin:'c',h:'청바지는 파란색이야. 색깔 빨래 바구니에 넣어 줘.'},
+ {id:'bk',n:'검은 양말',k:'sock',c:'#3d4252',s:'#1f232d',bin:'c',h:'검은색도 색깔 옷이야. 색깔 빨래 바구니에 넣어 줘.'},
+ {id:'gh',n:'초록 후드티',k:'hoodie',c:'#6cc08b',s:'#3d8a5a',bin:'c',h:'초록색은 색깔 옷이야. 색깔 빨래 바구니에 넣어 줘.'},
+ {id:'ub',n:'팬티',k:'briefs',c:'#ffc2d1',s:'#d77f98',bin:'u',h:'팬티는 속옷이야. 속옷 바구니에 따로 넣어 줘.'},
+ {id:'ux',n:'사각팬티',k:'boxers',c:'#9cc3f2',s:'#4f7fc0',bin:'u',h:'사각팬티도 속옷이야. 속옷 바구니에 따로 넣어 줘.'},
+ {id:'ur',n:'브래지어',k:'bra',c:'#d9c6ff',s:'#8f72cf',bin:'u',h:'브래지어는 속옷이야. 속옷 바구니에 따로 넣어 줘.'},
+ {id:'ut',n:'러닝셔츠',k:'tank',c:CW,s:WS,bin:'u',h:'러닝셔츠는 하얀색이어도 속옷이야! 속옷 바구니에 넣어 줘.'}];
+const KNIT={w:{id:'wn',n:'흰 니트',k:'knit',c:CW,s:WS,bin:'w',h:'흰 니트도 하얀색이야. 흰 빨래 바구니에 넣어 줘.'},c:{id:'cn',n:'분홍 니트',k:'knit',c:'#ff9fbc',s:'#cf5f84',bin:'c',h:'분홍색은 색깔 옷이야. 색깔 빨래 바구니에 넣어 줘.'}};
+function washSC(){
+ const out=[];
+ for(const ld of ['w','c']){
+  const L=ld==='w'?'흰':'색깔',kn=ld==='w'?'흰 니트':'분홍 니트';
+  out.push(
+  {k:'std',ld,sort:1,dq:`오늘은 ${L} 빨래를 할 거야.\n바구니를 세탁통에 넣어 줘!`,bl:`${L} 빨래 바구니`,q:`매일 입는 ${L} 옷들이야.\n어떤 코스로 빨까?`,h:'가장 기본 코스야. 다이얼 맨 위를 봐 봐!'},
+  {k:'wool',ld,sort:1,knit:1,dq:`${L} 빨래랑 엄마가 아끼는\n${kn} 스웨터를 같이 빨 거야.`,bl:`${L} 빨래 + ${kn}`,q:'부드러운 니트 스웨터가\n같이 들어 있어. 어떤 코스로 빨까?',h:'털실처럼 부드러운 옷은 "란제리/울" 코스로 빨아.'},
+  {k:'speed',ld,sort:1,dq:`오늘은 ${L} 빨래를 할 거야.\n그런데 30분 뒤에 나가야 해!`,bl:`${L} 빨래 바구니`,q:'빨래를 빨리 끝내야 해.\n어떤 코스로 빨까?',h:'"스피드"는 빠르다는 뜻이야.'},
+  {k:'spin',ld,obj:'wet',dq:`아까 빤 ${L} 빨래인데\n아직 물이 뚝뚝 떨어져!`,ds:'바구니를 다시 세탁통에 넣어 줘.',bl:`젖은 ${L} 빨래`,q:'물기만 쭉 빼고 싶어.\n어떤 코스로 할까?',h:'물기를 쭉 짜는 걸 "탈수"라고 해.'},
+  {k:'rinse',ld,obj:'foam',dq:`아까 빤 ${L} 빨래인데\n옷에 세제 거품이 남아 있어!`,ds:'바구니를 다시 세탁통에 넣어 줘.',bl:`거품 남은 ${L} 빨래`,q:'거품만 깨끗이 헹궈 내고 싶어.\n어떤 코스로 할까?',h:'물로 한 번 더 헹구고 물기를 빼야 해.'});
+ }
+ out.push({k:'wool',ld:'u',sort:1,dq:'오늘은 속옷을 빨 거야.\n속옷 바구니를 세탁통에 넣어 줘!',bl:'속옷 바구니',q:'속옷은 얇고 부드러워.\n어떤 코스로 빨까?',h:'얇고 부드러운 옷은 "란제리/울" 코스로 빨아. "란제리"는 속옷이라는 뜻이야.'});
+ out.push({k:'bed',ld:'b',obj:'blanket',dq:'오늘은 겨울 이불을 빨 거야.\n이불을 세탁통에 넣어 줘!',ds:'이불을 끌어서 동그란 세탁통에 놓아 봐.',bl:'겨울 이불',ok:'이불 쏙!',q:'두꺼운 겨울 이불이 들어 있어.\n어떤 코스로 빨까?',h:'"이불"이라고 써 있는 코스를 찾아볼까?'});
+ return out;
+}
+function washLoad(sc){
+ if(sc.obj==='blanket')return BLANKET;
+ let x='';if(sc.obj==='wet')x=DROPS;if(sc.obj==='foam')x=FOAM;
+ if(sc.knit)x=`<g transform="translate(78 -6) scale(.42)"><path d="${KNITP}" fill="${sc.ld==='c'?'#ff9fbc':'#fff'}" stroke="${sc.ld==='c'?'#cf5f84':'#9fb3c8'}" stroke-width="5"/><path d="M26 40 l7 8 l7 -8 l7 8 l7 -8" fill="none" stroke="#9fb3c8" stroke-width="4"/></g>`;
+ return withX(tint(BASKET,sc.ld),x);
+}
+const WASHER={id:'washer',name:'세탁기',icon:'washer',done:'세탁기 돌리기 성공!',VIEW:MV,
+ names:k=>WASH_NAMES[k],
+ draw(){drawMachine({name:'세탁기',drawer:'세제 서랍',top:['std','표준세탁'],L:[['baby','아기옷'],['quiet','조용조용'],['color','컬러케어'],['soak','찌든때(불림)'],['boil','알뜰삶음'],['spin','탈수']],R:[['func','기능성의류'],['wool','란제리/울'],['bed','이불'],['cold','찬물세탁'],['speed','스피드워시'],['rinse','헹굼+탈수']],b2:['spinB','탈수'],b3:['temp','물온도'],glass:['#8fc1ef','#4b74b0','#2d4675'],tray:1})},
+ reset(){mc.reset()},
+ build(){
+  const sc=pickNR('washer',washSC(),['ld','k']),st=[];M.sc=sc;
+  if(sc.sort){
+   const items=shuffle(['w','c','u'].flatMap(b=>{const a=shuffle(WPOOL.filter(i=>i.bin===b));return sc.knit&&b===sc.ld?[KNIT[b],...a.slice(0,2)]:a.slice(0,3)}));
+   st.push({t:'sort',q:'빨래가 한가득이네!\n바구니에 나눠 담아 볼까?',s:'옷을 끌어서 알맞은 바구니에 쏙!\n(옷을 누르고 바구니를 눌러도 돼)',items,ok:'빨래를 다 나눴어!',
+    bins:[{b:'w',label:'흰 빨래',svg:BASKET},{b:'c',label:'색깔 빨래',svg:tint(BASKET,'c')},{b:'u',label:'속옷',svg:tint(BASKET,'u')}]});
+  }
+  st.push({t:'drag',v:'full',q:sc.dq,s:sc.ds||'바구니를 끌어서 동그란 세탁통에 놓아 봐.',k:'drum',obj:washLoad(sc),label:sc.bl,h:sc.obj==='blanket'?'동그란 세탁통 안으로 이불을 끌고 가 봐!':'동그란 세탁통 안으로 바구니를 끌고 가 봐!',ok:sc.ok||'빨래 쏙!',done:()=>mc.load(true,sc.ld)});
+  st.push({t:'tap',v:'full',k:'door',q:'이제 세탁기 문을\n꼭 닫아 줘.',s:'열려 있는 문을 눌러 봐.',h:'왼쪽에 활짝 열린 둥근 문이 보이지?',ok:'문 닫기 완료!',done:()=>mc.door(false)});
+  st.push({t:'tap',v:'panel',k:'power',q:'전원 버튼을 눌러서\n세탁기를 깨워 볼까?',h:'⏻ 모양 버튼이야. 아래에 "전원"이라고 써 있어.',ok:'세탁기가 일어났어!',done:()=>{mc.knob('std','표준세탁');mc.disp(dsp(WASH_TIME.std))}});
+  st.push({t:'tap',v:'dial',k:sc.k,q:sc.q,s:'알맞은 코스를 눌러서 다이얼을 돌려 줘.',h:sc.h,ok:`${WASH_NAMES[sc.k]} 코스로 결정!`,done:()=>{mc.knob(sc.k,WASH_NAMES[sc.k]);mc.disp(dsp(WASH_TIME[sc.k]))}});
+  if(sc.k==='spin'||sc.k==='rinse'){
+   st.push({t:'choice',v:'dial',q:'그럼 이번에는 세제나\n섬유유연제를 넣어야 할까?',opts:['예','아니요'],a:1,h:'옷은 이미 빨았잖아. 물기만 빼거나 헹구기만 하면 돼.',popup:'맞아, 정답이야!\n탈수나 헹굼만 할 때는\n세제랑 섬유유연제를 안 넣어.'});
+  }else{
+   st.push({t:'tap',v:'full',k:'drawer',q:'세제를 넣으려면\n서랍을 열어야 해.',s:'왼쪽 위 서랍을 눌러 봐.',h:'"세제 서랍"이라고 써 있는 곳이야.',ok:'서랍 열기 성공!',done:()=>{mc.tray(true);cam('drawer')}});
+   st.push({t:'tap',v:'drawer',k:'main',q:'액체세제는\n어느 칸에 넣을까?',s:'세제 넣을 칸을 눌러 봐.',h:'"본세탁용 세제"라고 써 있는 칸을 찾아봐!',ok:'거기 맞아!'});
+   st.push({t:'pour',kind:'det',q:'세제 뚜껑에\n세제를 따라 볼까?',s:'버튼을 꾹 누르고 있다가\n빨간 선에서 손을 떼 줘.',h:'빨간 선까지만 따르는 거야.',ok:'딱 맞게 따랐어!'});
+   st.push({t:'tap',v:'drawer',k:'soft',q:'섬유유연제는\n어느 칸에 넣을까?',s:'섬유유연제 칸을 눌러 봐.',h:'파란색 칸이야. "섬유유연제"라고 써 있지?',ok:'맞아, 파란 칸!'});
+   st.push({t:'pour',kind:'soft',q:'섬유유연제를\nMAX 선까지 따라 줘.',s:'버튼을 꾹 누르고 있다가\nMAX 선에서 손을 떼 줘.',h:'MAX는 "가장 많이"라는 뜻이야. 선을 넘으면 안 돼.',ok:'MAX 선까지 딱!'});
+   st.push({t:'tap',v:'drawer',k:'trayF',q:'서랍을 쏙\n밀어서 닫아 줘.',s:'서랍 앞쪽을 눌러 봐.',h:'서랍 맨 아래 "서랍 앞"을 눌러 봐.',ok:'서랍 닫기 완료!',done:()=>mc.tray(false)});
+  }
+  st.push({t:'tap',v:'panel',k:'start',q:'이제 시작 버튼을\n눌러 볼까?',h:'▶ 모양 버튼이야. 아래에 "동작/일시정지"라고 써 있어.',ok:'세탁 시작!\n빙글빙글~',done:()=>{mc.run(true);startNow()}});
+  st.push(timeStep(WASH_TIME,sc.k,'세탁'));
+  st.push({t:'tap',v:'full',k:'door',pre:()=>{mc.run(false);mc.disp('0:00')},q:'띠리링~ 세탁이 끝났어!\n문을 열어 볼까?',s:'세탁기 문을 눌러 봐.',h:'가운데 둥근 문을 눌러 봐.',ok:'문이 열렸어!',done:()=>mc.door(true)});
+  st.push({t:'tap',v:'full',k:'drum',q:'깨끗해진 빨래를\n꺼내 줘!',s:'세탁통 안의 빨래를 눌러 봐.',h:'동그란 세탁통 안에 빨래가 있어.',ok:'빨래 꺼내기 성공!\n바로 널어 주자.',done:()=>mc.load(false)});
+  return st;
+ }
+};
+
+/* =====================================================================
+   2. 건조기
+   ===================================================================== */
+const DRY_NAMES={std:'표준건조',towel:'타월',bed:'이불',quick:'소량급속',timed:'시간건조',baby:'아기옷',func:'기능성의류',delicate:'섬세건조',low:'저온건조',shake:'침구털기',air:'에어리프레쉬',sport:'스포츠웨어',down:'다운재킷',drawer:'물통',drum:'건조통',door:'건조기 문',filter:'먼지 필터',start:'동작/일시정지 버튼',power:'전원 버튼',dryLv:'건조 정도 버튼',timeB:'시간 버튼'};
+const DPOOL=[
+ {id:'d1',n:'수건',k:'towel',c:'#ffd84d',s:'#c9a224',bin:'ok',h:'수건은 건조기에 넣어도 돼. 보송보송해져!'},
+ {id:'d2',n:'티셔츠',k:'shirt',c:'#9cc3f2',s:'#4f7fc0',bin:'ok',h:'면 티셔츠는 건조기에 넣어도 돼.'},
+ {id:'d3',n:'청바지',k:'pants',c:'#4a79c0',s:'#2c4f86',bin:'ok',h:'청바지는 건조기에 넣어도 돼.'},
+ {id:'d4',n:'양말',k:'sock',c:CW,s:WS,bin:'ok',h:'양말은 건조기에 넣어도 돼.'},
+ {id:'d5',n:'후드티',k:'hoodie',c:'#6cc08b',s:'#3d8a5a',bin:'ok',h:'후드티는 건조기에 넣어도 돼.'},
+ {id:'d6',n:'팬티',k:'briefs',c:'#ffc2d1',s:'#d77f98',bin:'ok',h:'면 팬티는 건조기에 넣어도 돼.'},
+ {id:'n1',n:'니트 스웨터',k:'knit',c:'#ff9fbc',s:'#cf5f84',bin:'no',h:'니트는 건조기에 넣으면 작게 줄어들어! 건조대에 널어 줘.'},
+ {id:'n2',n:'수영복',k:'swim',c:'#5ec2ff',s:'#2f8fd0',bin:'no',h:'수영복은 뜨거운 바람에 상해. 건조대에 널어 줘.'},
+ {id:'n3',n:'욕실 매트',k:'mat',c:'#a8e6cf',s:'#4bb08b',bin:'no',h:'욕실 매트 뒤쪽 고무가 녹을 수 있어! 건조대에 널어 줘.'},
+ {id:'n4',n:'운동화',k:'shoe',c:'#f0627a',s:'#b83a52',bin:'no',h:'운동화는 건조기에 넣으면 망가져. 건조대에서 말려 줘.'},
+ {id:'n5',n:'브래지어',k:'bra',c:'#d9c6ff',s:'#8f72cf',bin:'no',h:'브래지어는 모양이 망가질 수 있어. 건조대에 널어 줘.'}];
+function drySC(){return [
+ {k:'std',a:'n',sort:1,lv:[0,2],q:'매일 입는 옷들이야.\n어떤 코스로 말릴까?',h:'가장 기본 코스야. 다이얼 맨 위를 봐 봐!'},
+ {k:'towel',a:'t',obj:'towels',dq:'오늘은 수건을 말릴 거야.\n수건 바구니를 넣어 줘!',bl:'수건 바구니',lv:[2],lq:'수건은 바싹 말려야\n냄새가 안 나.',q:'수건을 보송보송하게\n말리고 싶어. 어떤 코스가 좋을까?',h:'"타월"은 수건이라는 뜻이야.'},
+ {k:'quick',a:'n',sort:1,lv:[0,2],q:'옷 몇 벌만 빨리\n말리고 싶어. 어떤 코스로 할까?',h:'"소량"은 조금, "급속"은 빠르게라는 뜻이야.'},
+ {k:'bed',a:'b',obj:'blanket',dq:'오늘은 빨아 둔 이불을 말릴 거야.\n이불을 건조기에 넣어 줘!',ds:'이불을 끌어서 동그란 건조통에 놓아 봐.',bl:'젖은 이불',ok:'이불 쏙!',lv:[2],lq:'두꺼운 이불은\n속까지 바싹 말려야 해.',q:'두꺼운 이불이 들어 있어.\n어떤 코스로 말릴까?',h:'"이불"이라고 써 있는 코스를 찾아볼까?'},
+ {k:'timed',a:'d',obj:'damp',dq:'아까 말린 빨래인데\n아직 조금 축축해!',ds:'바구니를 다시 건조통에 넣어 줘.',bl:'덜 마른 빨래',q:'조금만 더 말리고 싶어.\n어떤 코스로 할까?',h:'시간을 정해서 조금 더 말리는 건 "시간건조"야.'}]}
+function dryLoad(sc){
+ if(sc.obj==='blanket')return withX(BLANKET,DROPS.replace('M45 74','M45 60').replace('M78 74','M78 60'));
+ if(sc.obj==='towels')return withX(tint(BASKET,'c'),'<g transform="translate(30 -4) scale(.75)"><rect x="0" y="0" width="80" height="18" rx="6" fill="#ffd84d" stroke="#c9a224" stroke-width="3"/><rect x="6" y="-12" width="70" height="16" rx="6" fill="#9cc3f2" stroke="#4f7fc0" stroke-width="3"/></g>');
+ if(sc.obj==='damp')return withX(tint(BASKET,'c'),'<path d="M40 44 q-4 6 0 9 q4 -3 0 -9Z M80 44 q-4 6 0 9 q4 -3 0 -9Z" fill="#5ec2ff" stroke="#2f8fd0" stroke-width="1.5"/>');
+ return tint(BASKET,'c');
+}
+const DS={lv:1},LVN=['약','표준','강'];
+const DRYER={id:'dryer',name:'건조기',icon:'dryer',done:'건조기 돌리기 성공!',VIEW:MV,
+ names:k=>DRY_NAMES[k],
+ draw(){drawMachine({name:'건조기',drawer:'물통',levels:1,top:['std','표준건조'],L:[['baby','아기옷'],['func','기능성의류'],['delicate','섬세건조'],['low','저온건조'],['shake','침구털기'],['timed','시간건조']],R:[['towel','타월'],['bed','이불'],['quick','소량급속'],['air','에어리프레쉬'],['sport','스포츠웨어'],['down','다운재킷']],b2:['dryLv','건조정도'],b3:['timeB','시간'],glass:['#c9b8f5','#8a74d4','#5a479e'],filter:1})},
+ reset(){mc.reset();$('#tankW').style.display='';DS.lv=1;mc.lv(-1)},
+ press(k){if(k==='dryLv'){DS.lv=(DS.lv+1)%3;sBeep();mc.lv(DS.lv)}},
+ build(){
+  const sc=pickNR('dryer',drySC(),['a','k']),st=[];M.sc=sc;
+  if(sc.sort){
+   const items=shuffle([...shuffle(DPOOL.filter(i=>i.bin==='ok')).slice(0,3),...shuffle(DPOOL.filter(i=>i.bin==='no')).slice(0,3)]);
+   st.push({t:'sort',q:'건조기에 넣어도 되는 옷일까?\n나눠 담아 볼까?',s:'건조기에 넣으면 안 되는 옷은\n건조대에 널어야 해.',items,ok:'다 나눴어!',
+    bins:[{b:'ok',label:'건조기 OK',svg:tint(BASKET,'c')},{b:'no',label:'건조대에 널어요',svg:RACK}]});
+  }
+  st.push({t:'tap',v:'filter',k:'filter',q:'건조기를 쓰기 전에\n먼지 필터를 청소해야 해.',s:'문 안쪽 아래에 있는 먼지 필터를 눌러 봐.',h:'문을 열면 아래쪽에 먼지가 붙은 필터가 보여.',ok:'먼지 깨끗!',done:()=>{$('#dust').style.display='none'}});
+  st.push({t:'tap',v:'full',k:'drawer',q:'물통에 물이 가득 찼대!\n물통을 비워 줘.',s:'왼쪽 위 "물통"을 눌러 봐.',h:'건조기가 옷에서 뺀 물은 물통에 모여. 왼쪽 위에 있어.',ok:'물을 버렸어!',done:()=>{$('#tankW').style.display='none'}});
+  st.push({t:'drag',v:'full',q:sc.dq||'건조기에 넣어도 되는 옷을\n건조기에 넣어 줘!',s:sc.ds||'바구니를 끌어서 동그란 건조통에 놓아 봐.',k:'drum',obj:dryLoad(sc),label:sc.bl||'건조기 OK 빨래',h:sc.obj==='blanket'?'동그란 건조통 안으로 이불을 끌고 가 봐!':'동그란 건조통 안으로 바구니를 끌고 가 봐!',ok:sc.ok||'빨래 쏙!',done:()=>mc.load(true,sc.obj==='blanket'?'b':'m')});
+  st.push({t:'tap',v:'full',k:'door',q:'이제 건조기 문을\n꼭 닫아 줘.',s:'열려 있는 문을 눌러 봐.',h:'왼쪽에 활짝 열린 둥근 문이 보이지?',ok:'문 닫기 완료!',done:()=>mc.door(false)});
+  st.push({t:'tap',v:'panel',k:'power',q:'전원 버튼을 눌러서\n건조기를 깨워 볼까?',h:'⏻ 모양 버튼이야. 아래에 "전원"이라고 써 있어.',ok:'건조기가 일어났어!',done:()=>{mc.knob('std','표준건조');mc.disp(dsp(DRY_TIME.std));DS.lv=1;mc.lv(1)}});
+  st.push({t:'tap',v:'dial',k:sc.k,q:sc.q,s:'알맞은 코스를 눌러서 다이얼을 돌려 줘.',h:sc.h,ok:`${DRY_NAMES[sc.k]} 코스로 결정!`,done:()=>{mc.knob(sc.k,DRY_NAMES[sc.k]);mc.disp(dsp(DRY_TIME[sc.k]))}});
+  if(sc.lv){const t=pick(sc.lv);const lq=sc.lq||(t===0?'셔츠를 바로 다림질할 거야.\n살짝 촉촉하게 말리고 싶어.':'두꺼운 옷이 있어서\n바싹 말리고 싶어.');
+   st.push({t:'set',v:'panel',keys:['dryLv'],q:lq+'\n건조 정도를 어떻게 할까?',s:'"건조정도" 버튼을 눌러서 바꾸고\n다 되면 "다 됐어!"를 눌러 줘.',h:'',
+    check:()=>DS.lv===t||{msg:`지금은 "${LVN[DS.lv]}"${iya(LVN[DS.lv])}. "강"은 바싹, "표준"은 보통, "약"은 살짝 덜 말리는 거야. "건조정도" 버튼을 누를 때마다 바뀌어.`,flash:['dryLv']},ok:`건조 정도 "${LVN[t]}"!`});}
+  st.push({t:'tap',v:'panel',k:'start',q:'이제 시작 버튼을\n눌러 볼까?',h:'▶ 모양 버튼이야. 아래에 "동작/일시정지"라고 써 있어.',ok:'건조 시작!\n따끈따끈~',done:()=>{mc.run(true);startNow()}});
+  st.push(timeStep(DRY_TIME,sc.k,'건조'));
+  st.push({t:'tap',v:'full',k:'door',pre:()=>{mc.run(false);mc.disp('0:00')},q:'띠리링~ 건조가 끝났어!\n문을 열어 볼까?',s:'건조기 문을 눌러 봐.',h:'가운데 둥근 문을 눌러 봐.',ok:'문이 열렸어!',done:()=>mc.door(true)});
+  st.push({t:'tap',v:'full',k:'drum',q:'뽀송뽀송해진 빨래를\n꺼내 줘!',s:'건조통 안의 빨래를 눌러 봐.',h:'동그란 건조통 안에 빨래가 있어.',ok:'뽀송뽀송!\n바로 개어 두자.',done:()=>mc.load(false)});
+  return st;
+ }
+};
+
+/* =====================================================================
+   3. 냉난방기 (학교 벽걸이 조작기)
+   ===================================================================== */
+const ACI=['air','mode','temp','wind','dir','menu'];
+const ACV={mode:['냉방','제습','송풍','난방'],wind:['약','중','강','자동'],dir:['쾌적풍','자동 맞춤 바람','고천장 바람','에어가이드 바람'],air:['끔','켬']};
+const ACN={air:'공기청정',mode:'운전 모드',temp:'첫 화면(온도)',wind:'바람세기',dir:'바람 방향',menu:'메뉴'};
+const THEME={'난방':['#e8573f','#f6a14b'],'냉방':['#3f8de8','#6cc3f5'],'제습':['#2a9d92','#7fd3c4'],'송풍':['#3f9f78','#9be0bf']};
+const A2={on:true,idx:2,mode:'난방',set:22,room:24,hum:40,wind:'중',dir:'자동 맞춤 바람',air:'끔',aq:'좋음'};
+const AC_NAMES={power:'전원 버튼',left:'왼쪽 ‹ 버튼',right:'오른쪽 › 버튼',up:'위 ∧ 버튼',down:'아래 ∨ 버튼',ok:'OK 버튼',back:'뒤로 ↶ 버튼'};
+/* 하얀 선 아이콘 */
+const ic={
+ sun:(x,y,s)=>`<g stroke="#fff" stroke-width="${3*s}" fill="none" stroke-linecap="round"><circle cx="${x}" cy="${y}" r="${10*s}"/>${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${x+15*s*Math.cos(r)}" y1="${y+15*s*Math.sin(r)}" x2="${x+21*s*Math.cos(r)}" y2="${y+21*s*Math.sin(r)}"/>`}).join('')}</g>`,
+ snow:(x,y,s)=>`<g stroke="#fff" stroke-width="${3*s}" stroke-linecap="round">${[0,60,120].map(a=>{const r=a*Math.PI/180;return `<line x1="${x-20*s*Math.cos(r)}" y1="${y-20*s*Math.sin(r)}" x2="${x+20*s*Math.cos(r)}" y2="${y+20*s*Math.sin(r)}"/>`}).join('')}</g>`,
+ drop:(x,y,s)=>`<path d="M${x} ${y-20*s} Q${x+16*s} ${y} ${x+12*s} ${y+8*s} A${13*s} ${13*s} 0 0 1 ${x-12*s} ${y+8*s} Q${x-16*s} ${y} ${x} ${y-20*s}Z" stroke="#fff" stroke-width="${3*s}" fill="none"/>`,
+ breeze:(x,y,s)=>`<g stroke="#fff" stroke-width="${3*s}" fill="none" stroke-linecap="round"><path d="M${x-20*s} ${y-8*s} H${x+8*s} a${6*s} ${6*s} 0 1 0 ${-6*s} ${-6*s}"/><path d="M${x-20*s} ${y+2*s} H${x+14*s} a${6*s} ${6*s} 0 1 1 ${-6*s} ${6*s}"/><path d="M${x-14*s} ${y+12*s} H${x+2*s}"/></g>`,
+ fan:(x,y,s)=>`<g stroke="#fff" stroke-width="${2.6*s}" fill="none">${[0,90,180,270].map(a=>`<path transform="rotate(${a} ${x} ${y})" d="M${x} ${y} C${x-4*s} ${y-10*s} ${x+2*s} ${y-22*s} ${x+12*s} ${y-18*s} C${x+16*s} ${y-12*s} ${x+8*s} ${y-4*s} ${x} ${y}Z"/>`).join('')}</g>`,
+ grid:(x,y,s)=>`<g stroke="#fff" stroke-width="${3*s}" fill="none">${[[-13,-13],[3,-13],[-13,3],[3,3]].map(([a,b])=>`<rect x="${x+a*s}" y="${y+b*s}" width="${10*s}" height="${10*s}" rx="${2*s}"/>`).join('')}</g>`,
+ tree:(x,y,s)=>`<g stroke="#fff" stroke-width="${2.6*s}" fill="none" stroke-linejoin="round"><path d="M${x} ${y-20*s} L${x-12*s} ${y-2*s} H${x-5*s} L${x-14*s} ${y+10*s} H${x+14*s} L${x+5*s} ${y-2*s} H${x+12*s}Z"/><line x1="${x}" y1="${y+10*s}" x2="${x}" y2="${y+20*s}"/><circle cx="${x+20*s}" cy="${y-8*s}" r="${3*s}"/><circle cx="${x+25*s}" cy="${y+2*s}" r="${2.4*s}"/></g>`,
+ swirl:(x,y,s)=>`<g stroke="#fff" stroke-width="${3*s}" fill="none" stroke-linecap="round"><path d="M${x-14*s} ${y-4*s} A${10*s} ${10*s} 0 1 1 ${x} ${y}A${10*s} ${10*s} 0 1 0 ${x+14*s} ${y+4*s}"/><path d="M${x-18*s} ${y-12*s} L${x-14*s} ${y-4*s} L${x-6*s} ${y-8*s}"/><path d="M${x+18*s} ${y+12*s} L${x+14*s} ${y+4*s} L${x+6*s} ${y+8*s}"/></g>`,
+ autoA:(x,y,s)=>`<g stroke="#fff" stroke-width="${3*s}" fill="none" stroke-linecap="round">${[0,90,180,270].map(a=>`<path transform="rotate(${a} ${x} ${y})" d="M${x+16*s} ${y-6*s} A${17*s} ${17*s} 0 0 1 ${x+6*s} ${y+16*s}"/><path transform="rotate(${a} ${x} ${y})" d="M${x+2*s} ${y+12*s} L${x+6*s} ${y+16*s} L${x+1*s} ${y+20*s}"/>`).join('')}</g>`,
+ ceil:(x,y,s)=>`<g stroke="#fff" stroke-width="${3*s}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${x-20*s} ${y-18*s} V${y-10*s} H${x+20*s} V${y-18*s}"/>${[-10,0,10].map(d=>`<path d="M${x+d*s} ${y-4*s} V${y+16*s} M${x+(d-4)*s} ${y+11*s} L${x+d*s} ${y+16*s} L${x+(d+4)*s} ${y+11*s}"/>`).join('')}</g>`,
+ guide:(x,y,s)=>`<g stroke="#fff" stroke-width="${3*s}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M${x-20*s} ${y-18*s} V${y-10*s} H${x+20*s} V${y-18*s}"/><path d="M${x-4*s} ${y-4*s} Q${x-8*s} ${y+8*s} ${x-20*s} ${y+14*s} M${x-14*s} ${y+16*s} L${x-20*s} ${y+14*s} L${x-18*s} ${y+8*s}"/><path d="M${x+4*s} ${y-4*s} Q${x+8*s} ${y+8*s} ${x+20*s} ${y+14*s} M${x+14*s} ${y+16*s} L${x+20*s} ${y+14*s} L${x+18*s} ${y+8*s}"/></g>`
+};
+const MODE_IC={'난방':'sun','냉방':'snow','제습':'drop','송풍':'breeze'};
+const DIR_IC={'쾌적풍':'swirl','자동 맞춤 바람':'autoA','고천장 바람':'ceil','에어가이드 바람':'guide'};
+function windArc(x,y,r,lv){const n={약:1,중:2,강:3,자동:3}[lv];let h='';for(let i=0;i<3;i++){const a0=(100+i*40)*Math.PI/180,a1=(134+i*40)*Math.PI/180;h+=`<path d="M${x+r*Math.cos(a0)} ${y+r*Math.sin(a0)} A${r} ${r} 0 0 1 ${x+r*Math.cos(a1)} ${y+r*Math.sin(a1)}" stroke="${i<n?'#fff':'rgba(255,255,255,.35)'}" stroke-width="${r*.16}" fill="none"/>`}return h}
+function acItem(k,x,y,r,big){
+ const s=r/56,th=THEME[A2.mode],blue=['#7f97cf','#a9b8e0'];
+ const col=(k==='temp'||k==='menu')?blue:th;
+ let inner='';
+ if(k==='mode')inner=big?`${ic[MODE_IC[A2.mode]](x,y-24*s,.9*s)}<text x="${x}" y="${y+28*s}" text-anchor="middle" font-size="${30*s}" fill="#fff">${A2.mode}</text>`:ic[MODE_IC[A2.mode]](x,y,1.2*s);
+ if(k==='temp')inner=`<text x="${x}" y="${y+10*s}" text-anchor="middle" font-size="${26*s}" fill="#fff">🌡${A2.set}°</text>`;
+ if(k==='wind')inner=`${ic.fan(x,y-(big?8:0)*s,1.1*s)}${windArc(x,y,r*.78,A2.wind)}${A2.wind==='자동'?`<circle cx="${x+18*s}" cy="${y+18*s}" r="${9*s}" fill="#fff"/><text x="${x+18*s}" y="${y+23*s}" text-anchor="middle" font-size="${13*s}" fill="${th[0]}">A</text>`:''}${big?`<text x="${x}" y="${y+34*s}" text-anchor="middle" font-size="${15*s}" fill="#fff">${A2.wind}</text>`:''}`;
+ if(k==='dir')inner=big?`<text x="${x}" y="${y-18*s}" text-anchor="middle" font-size="${15*s}" fill="#fff">바람 방향</text>${ic[DIR_IC[A2.dir]](x,y+16*s,.95*s)}`:ic[DIR_IC[A2.dir]](x,y,1.1*s);
+ if(k==='menu')inner=ic.grid(x,y,1.4*s)+(big?`<text x="${x}" y="${y+38*s}" text-anchor="middle" font-size="${14*s}" fill="#fff">메뉴</text>`:'');
+ if(k==='air')inner=big?`<text x="${x}" y="${y-18*s}" text-anchor="middle" font-size="${15*s}" fill="#fff">공기청정</text>${ic.tree(x-20*s,y+16*s,.7*s)}<text x="${x+14*s}" y="${y+30*s}" text-anchor="middle" font-size="${28*s}" fill="#fff">${A2.air}</text>`:`${ic.tree(x-6*s,y-4*s,.8*s)}<text x="${x}" y="${y+30*s}" text-anchor="middle" font-size="${16*s}" fill="#fff">${A2.air}</text>`;
+ const gid='g'+k+(big?'B':'s');
+ return `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient></defs><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${gid})"/>${big&&k!=='temp'?`<path d="M${x-9} ${y-r+20} L${x} ${y-r+11} L${x+9} ${y-r+20} M${x-9} ${y+r-20} L${x} ${y+r-11} L${x+9} ${y+r-20}" stroke="rgba(255,255,255,.8)" stroke-width="2.5" fill="none"/>`:''}${inner}`;
+}
+function acScreen(){
+ const g=$('#acScr');
+ $('#pwrLed').setAttribute('fill',A2.on?'#ffffff':'#c3cad4');$('#pwrGlow').setAttribute('opacity',A2.on?'.9':'0');
+ if(!A2.on){g.innerHTML='<rect x="140" y="176" width="420" height="250" rx="16" fill="#2a313d"/>';return}
+ const k=ACI[A2.idx],L=ACI[(A2.idx+5)%6],R=ACI[(A2.idx+1)%6],LL=ACI[(A2.idx+4)%6],RR=ACI[(A2.idx+2)%6];
+ const d=new Date(),wd='일월화수목금토'[d.getDay()],hh=d.getHours(),ap=hh<12?'오전':'오후',h12=String(hh%12||12).padStart(2,'0');
+ let h=`<rect x="140" y="176" width="420" height="250" rx="16" fill="#eef4fb"/>`;
+ h+=acItem(LL,126,300,40,false)+acItem(RR,574,300,40,false);
+ if(k==='temp'){
+  const th=THEME[A2.mode];
+  h+=`<text x="158" y="202" font-size="15" fill="#2b3550">${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}(${wd}) ${ap} ${h12}:${String(d.getMinutes()).padStart(2,'0')}</text><text x="542" y="202" text-anchor="end" font-size="15" fill="#2b3550">↶ 부가 정보</text>`;
+  h+=acItem(L,212,300,44,false)+acItem(R,488,300,44,false);
+  h+=`<circle cx="350" cy="298" r="82" fill="#eef4fb" stroke="${th[0]}" stroke-width="3"/>
+   <text x="350" y="252" text-anchor="middle" font-size="16" fill="#8a96a8">💧${A2.hum}%</text>
+   <text x="306" y="314" text-anchor="middle" font-size="18" fill="#2b3550">🏠</text><text x="360" y="316" text-anchor="middle" font-size="46" fill="#2b3550">${A2.room}.0°</text>
+   <text x="350" y="354" text-anchor="middle" font-size="24" fill="#5d6b86">🌡${A2.set}°</text>
+   <text x="350" y="410" text-anchor="middle" font-size="13" fill="#8a96a8">🏠 실내 온도 · 🌡 희망 온도</text>`;
+ }else{
+  h+=acItem(L,226,298,44,false)+acItem(R,474,298,44,false)+acItem(k,350,296,74,true);
+  const cap=k==='dir'?A2.dir:k==='air'?`공기청정도 ● ${A2.aq==='좋음'?'좋음 4µg/m³':'나쁨 82µg/m³'}`:'';
+  if(cap)h+=`<text x="350" y="410" text-anchor="middle" font-size="16" fill="${k==='air'&&A2.aq!=='좋음'?'#e0483e':'#5d6b86'}">${cap}</text>`;
+ }
+ g.innerHTML=h;
+}
+const AIRCON={id:'aircon',name:'냉난방기',icon:'aircon',done:'냉난방기 사용 성공!',
+ VIEW:{full:[0,0,700,800],ctrl:[60,100,580,663]},
+ names:k=>AC_NAMES[k],
+ draw(){
+  const B=(k,x,y,label,fs=40,w=70,h=64)=>`<g class="k" data-k="${k}"><text x="${x}" y="${y+fs*.35}" text-anchor="middle" font-size="${fs}" fill="#4a5568" font-family="Arial,sans-serif">${label}</text><rect class="hit" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="18"/></g>`;
+  $('#wm').innerHTML=`<defs><linearGradient id="wallg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ece6dc"/><stop offset="1" stop-color="#dfd8cc"/></linearGradient><linearGradient id="ctlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e7ebf0"/></linearGradient><clipPath id="scrClip"><rect x="140" y="176" width="420" height="250" rx="16"/></clipPath></defs>
+  <rect x="0" y="0" width="700" height="800" fill="url(#wallg)"/>
+  <rect x="230" y="18" width="250" height="70" rx="4" fill="#f7b6c6" transform="rotate(-1 355 53)"/><text x="355" y="62" text-anchor="middle" font-size="22" fill="#5b3a46" transform="rotate(-1 355 53)">우리 반 냉난방기</text>
+  <rect x="96" y="112" width="508" height="640" rx="54" fill="#c9d1db" opacity=".5" transform="translate(6 8)"/>
+  <rect x="96" y="112" width="508" height="640" rx="54" fill="url(#ctlg)" stroke="#cfd6df" stroke-width="3"/>
+  <circle cx="350" cy="148" r="11" fill="none" stroke="#4a5568" stroke-width="3"/>
+  <rect x="134" y="170" width="432" height="262" rx="20" fill="#cfd6df"/>
+  <g id="acScr" clip-path="url(#scrClip)"></g>
+  ${B('up',350,500,'∧',44)}
+  ${B('back',156,600,'↶',40)}
+  ${B('left',256,600,'‹',56)}
+  <g class="k" data-k="ok"><text x="350" y="614" text-anchor="middle" font-size="40" fill="#4a5568" font-family="Arial,sans-serif">OK</text><rect class="hit" x="306" y="568" width="88" height="64" rx="18"/></g>
+  ${B('right',444,600,'›',56)}
+  <g class="k" data-k="power"><circle id="pwrGlow" cx="546" cy="600" r="30" fill="#fffde8" stroke="#ffffff" stroke-width="6" opacity=".9"/><path d="M533 592 a17 17 0 1 0 26 0" stroke="#4a5568" stroke-width="5" fill="none" stroke-linecap="round"/><line x1="546" y1="582" x2="546" y2="602" stroke="#4a5568" stroke-width="5" stroke-linecap="round"/><circle id="pwrLed" cx="546" cy="620" r="0" fill="#fff"/><rect class="hit" x="510" y="566" width="72" height="68" rx="18"/></g>
+  ${B('down',350,694,'∨',44)}
+  <text x="156" y="645" text-anchor="middle" font-size="13" fill="#8a96a8">뒤로</text><text x="546" y="645" text-anchor="middle" font-size="13" fill="#8a96a8">전원</text>`;
+ },
+ reset(){Object.assign(A2,{on:true,idx:2,mode:'난방',set:22,room:24,hum:40,wind:'중',dir:'자동 맞춤 바람',air:'끔',aq:'좋음'});acScreen()},
+ press(k){
+  if(!A2.on){toast('먼저 전원을 켜야 해!');return}
+  const it=ACI[A2.idx];
+  if(k==='left'){A2.idx=(A2.idx+5)%6;sBeep()}
+  if(k==='right'){A2.idx=(A2.idx+1)%6;sBeep()}
+  if(k==='back'){A2.idx=2;sBeep()}
+  if(k==='up'||k==='down'){
+   const dlt=k==='up'?1:-1;
+   if(it==='temp')A2.set=Math.max(18,Math.min(30,A2.set+dlt));
+   else if(ACV[it]){const v=ACV[it];A2[it]=v[(v.indexOf(A2[it])+dlt+v.length)%v.length]}
+   else{toast('메뉴는 지금 쓰지 않아.');return}
+   sBeep();
+  }
+  acScreen();
+ },
+ build(){
+  const all=acSC(),last=LS.get('ppg-last-aircon-round')||[];
+  let pool=all.filter(c=>!last.includes(c.k));if(pool.length<3)pool=all;
+  let round=shuffle(pool).slice(0,3);round.sort((x,y)=>(y.k==='morning')-(x.k==='morning'));
+  LS.set('ppg-last-aircon-round',round.map(c=>c.k));M.sc={k:round.map(c=>c.k).join(',')};
+  const st=[];
+  round.forEach((sc,n)=>{
+   const tag=`[상황 ${n+1} / 3]\n`,first=st.length;
+   if(sc.pre)sc.pre.forEach(x=>st.push(Object.assign({},x)));
+   if(sc.choice)st.push(Object.assign({t:'choice',v:'full'},sc.choice));
+   sc.sets.forEach(t=>st.push(acSet(t)));
+   const f=st[first];f.q=tag+f.q;
+   const pre0=f.pre;f.pre=()=>{Object.assign(A2,{on:true,aq:'좋음'},sc.start,{idx:2});acScreen();if(n>0)toast(`다음 상황!\n${n+1} / 3`);if(pre0)pre0()};
+  });
+  st.push({t:'tap',v:'full',k:'power',q:'수업이 다 끝났어!\n교실을 나가기 전에 냉난방기를 꺼 줘.',h:'오른쪽에 불이 들어온 ⏻ 전원 버튼을 눌러.',ok:'전기를 아꼈어!',done:()=>{A2.on=false;acScreen()}});
+  return st;
+ }
+};
+/* 맞춰야 할 값 하나 = 단계 하나. OK 버튼으로 확인 */
+function acSet(t){
+ const f=t.f,item=f==='set'?'temp':f,name=ACN[item];
+ return {t:'set',v:'full',keys:['left','right','up','down','back'],submitK:'ok',q:t.q,s:t.s||(f==='set'?'첫 화면에서 ∧ ∨ 버튼으로 🌡희망 온도를 바꾸고\n"OK"를 눌러 줘.':`‹ › 버튼으로 "${name}"을(를) 가운데로 옮기고\n∧ ∨ 버튼으로 바꾼 다음 "OK"를 눌러 줘.`),h:'',
+  check:()=>{
+   if(!A2.on)return{msg:'전원이 꺼졌어! 다시 켜야 해.',flash:[]};
+   if(A2[f]===t.v)return true;
+   if(ACI[A2.idx]!==item)return{msg:f==='set'?'희망 온도는 첫 화면에서 바꿀 수 있어. "↶ 뒤로" 버튼을 누르면 첫 화면으로 가.':`${josa(name,'은','는')} 다른 동그라미에 있어. ‹ › 버튼으로 "${name}" 동그라미를 가운데로 옮겨 줘.`,flash:f==='set'?['back']:[ACI.indexOf(item)<A2.idx?'left':'right']};
+   if(f==='set')return{msg:`지금 희망 온도는 ${A2.set}도야. ${t.v}도가 되게 ${A2.set>t.v?'∨ 버튼으로 낮춰':'∧ 버튼으로 올려'} 줘.`,flash:[A2.set>t.v?'down':'up']};
+   return{msg:`지금은 "${A2[f]}"${iya(A2[f])}. ∧ ∨ 버튼으로 "${t.v}"${josa(t.v,'을','를').slice(t.v.length)} 찾아 줘.${t.hint?' '+t.hint:''}`,flash:['up','down']};
+  },
+  ok:t.ok,done:()=>{A2.idx=2;acScreen()}};
+}
+function acSC(){return [
+ {k:'stuffy',start:{mode:'난방',set:27,room:27,hum:38,wind:'강',dir:'자동 맞춤 바람',air:'끔'},
+  choice:{q:'난방을 틀었는데\n교실 공기가 너무 답답하고 더워.',s:'어떻게 하면 좋을까?',opts:['희망 온도를 낮추고 바람을 약하게 해요','희망 온도를 더 올려요','바람을 더 세게 해요'],a:0,h:'더울 때는 온도를 낮춰야 해. 바람이 너무 세도 답답해.'},
+  sets:[{f:'set',v:22,q:'먼저 희망 온도를\n22도로 낮춰 줘.',ok:'22도로 낮췄어!'},{f:'wind',v:'약',q:'이번엔 바람세기를\n"약"으로 바꿔 줘.',ok:'바람이 살랑살랑!'}]},
+ {k:'cold',start:{mode:'냉방',set:20,room:21,hum:55,wind:'강',dir:'고천장 바람',air:'끔'},
+  choice:{q:'에어컨 바람 때문에\n교실이 너무 추워!',s:'어떻게 하면 좋을까?',opts:['희망 온도를 높이고 바람을 약하게 해요','희망 온도를 더 낮춰요','바람을 더 세게 해요'],a:0,h:'추울 때는 온도를 높여야 해. 바람이 세면 더 추워.'},
+  sets:[{f:'set',v:26,q:'먼저 희망 온도를\n26도로 높여 줘.',ok:'26도로 높였어!'},{f:'wind',v:'약',q:'이번엔 바람세기를\n"약"으로 바꿔 줘.',ok:'이제 덜 추워!'}]},
+ {k:'direct',start:{mode:'냉방',set:26,room:27,hum:55,wind:'중',dir:'고천장 바람',air:'끔'},
+  sets:[{f:'dir',v:'에어가이드 바람',q:'찬 바람이 몸에 바로 와서\n너무 불편해.',hint:'"에어가이드 바람"은 바람이 몸에 바로 닿지 않게 해 줘.',ok:'바람이 부드러워졌어!'}]},
+ {k:'hot',start:{mode:'냉방',set:24,room:30,hum:60,wind:'중',dir:'에어가이드 바람',air:'끔'},
+  sets:[{f:'dir',v:'고천장 바람',q:'체육 시간 끝나고 들어왔더니\n너무 더워! 바로 시원해지고 싶어.',hint:'"고천장 바람"은 바람이 몸까지 바로 시원하게 와.',ok:'시원한 바람 슝!'}]},
+ {k:'even',start:{mode:'냉방',set:25,room:28,hum:55,wind:'중',dir:'고천장 바람',air:'끔'},
+  sets:[{f:'dir',v:'쾌적풍',q:'교실 한쪽만 시원하고\n다른 쪽은 아직 더워.',hint:'"쾌적풍"은 바람이 이리저리 움직이며 교실 곳곳에 골고루 퍼져.',ok:'교실 전체가 시원해질 거야!'}]},
+ {k:'humid',start:{mode:'냉방',set:26,room:26,hum:85,wind:'중',dir:'자동 맞춤 바람',air:'끔'},
+  sets:[{f:'mode',v:'제습',q:'장마라서 교실이 너무 습해.\n첫 화면 💧습도가 85%나 돼!',hint:'"제습"은 공기 속 물기를 빼 줘. 물방울 모양이야.',ok:'뽀송뽀송 제습!'}]},
+ {k:'dust',start:{mode:'난방',set:22,room:22,hum:40,wind:'중',dir:'자동 맞춤 바람',air:'끔',aq:'나쁨'},
+  sets:[{f:'air',v:'켬',q:'미세먼지가 많은 날이야.\n공기가 깨끗해지면 좋겠어.',s:'‹ › 버튼으로 "공기청정"을 가운데로 옮기고\n∧ ∨ 버튼으로 바꾼 다음 "OK"를 눌러 줘.',hint:'공기를 깨끗하게 하려면 공기청정을 "켬"으로 해.',ok:'공기청정 켬!'}]},
+ {k:'clean',start:{mode:'냉방',set:26,room:26,hum:50,wind:'중',dir:'자동 맞춤 바람',air:'켬',aq:'좋음'},
+  sets:[{f:'air',v:'끔',q:'공기청정도가 "좋음"이야.\n선생님이 공기청정은 꺼도 된대.',hint:'공기청정을 끄려면 "끔"으로 해.',ok:'공기청정 끔!'}]},
+ {k:'morning',start:{on:false,mode:'냉방',set:24,room:16,hum:35,wind:'중',dir:'자동 맞춤 바람',air:'끔'},
+  pre:[{t:'tap',v:'full',k:'power',q:'아침에 교실에 왔더니\n너무 추워! 냉난방기를 켜 줘.',h:'오른쪽 ⏻ 전원 버튼을 눌러.',ok:'냉난방기가 켜졌어!',done:()=>{A2.on=true;A2.idx=2;acScreen()}}],
+  sets:[{f:'mode',v:'난방',q:'지금은 "냉방"이야.\n따뜻하게 하려면 운전 모드를 바꿔 줘.',hint:'따뜻한 바람은 해 모양 "난방"이야.',ok:'따뜻한 난방!'},{f:'set',v:22,q:'희망 온도를\n22도로 맞춰 줘.',ok:'22도로 딱!'}]}
+]}
+
+/* =====================================================================
+   4. 복합기 (인쇄 · 복사 · 송신 · 종이 채우기)
+   ===================================================================== */
+const RCPT=['우리 반 폴더','교무실','행정실','보건실','진로상담실','도서실'];
+const CP={};
+const CP_NAMES={adf:'원고 넣는 곳',adfOut:'원고 나오는 곳',lid:'복사기 뚜껑',glass:'유리판',outTray:'종이 나오는 곳',copyM:'복사 버튼',sendM:'송신 버튼',cMinus:'빼기 −',cPlus:'더하기 +',d11:'단면→단면',d12:'단면→양면',homeBtn:'홈 버튼',reset:'초기화 버튼',stop:'정지 버튼',startBtn:'복사/시작 버튼',sleep:'절전 버튼',power:'전원 버튼',cas1:'카세트 1',cas2:'카세트 2',casIn:'카세트 안쪽',casFront:'카세트 앞쪽',print:'인쇄 버튼',minus:'빼기 버튼 −',plus:'더하기 버튼 +',one:'단면 버튼',two:'양면 버튼',printBtn:'인쇄 버튼',cancel:'취소 버튼',box1:'사용자박스',box2:'작업박스',...Object.fromEntries(RCPT.map((r,i)=>['r'+i,r]))};
+function cpReset(){Object.assign(CP,{mode:'home',copies:1,dup:false,rcpt:-1,msg:'',busy:'',lid:false,glassDoc:false,adfDoc:false,adfOut:false,casOpen:0,casPaper:false,out:0,pc:{dialog:false,copies:1,dup:false,doc:'활동지'}})}
+function cpScreen(){
+ const g=$('#cps');if(!g)return;
+ const X=482,Y=168,W=196;let h=`<rect x="${X}" y="${Y}" width="${W}" height="122" fill="#e9eef2"/>`;
+ const bar=(t,c)=>`<rect x="${X}" y="${Y}" width="${W}" height="17" fill="${c}"/><text x="${X+6}" y="${Y+12.5}" font-size="10" fill="#fff">${t}</text>`;
+ const btn=(k,x,y,w,hh,label,on,fs=10)=>`<g class="k" data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="${on?'#3f7fd9':'#f7f9fb'}" stroke="#8b98a8" stroke-width="1"/><text x="${x+w/2}" y="${y+hh/2+fs*.36}" text-anchor="middle" font-size="${fs}" fill="${on?'#fff':'#2b3550'}">${label}</text><rect class="hit" x="${x}" y="${y}" width="${w}" height="${hh}"/></g>`;
+ if(CP.busy){h+=bar(CP.busy,'#4a5568')+`<text x="${X+W/2}" y="${Y+62}" text-anchor="middle" font-size="15" fill="#2b3550">${CP.busy}</text><rect x="${X+30}" y="${Y+78}" width="${W-60}" height="8" rx="4" fill="#cfd6df"/><rect class="prog" x="${X+30}" y="${Y+78}" width="${W-60}" height="8" rx="4" fill="#3f7fd9"/>`}
+ else if(CP.msg){h+=bar('주의','#e07a2e')+`<text x="${X+W/2}" y="${Y+56}" text-anchor="middle" font-size="13" fill="#c0392b">${CP.msg.split('\n')[0]}</text><text x="${X+W/2}" y="${Y+76}" text-anchor="middle" font-size="13" fill="#c0392b">${CP.msg.split('\n')[1]||''}</text>`}
+ else if(CP.mode==='home'){
+  h+=`<rect x="${X}" y="${Y}" width="${W}" height="122" fill="#2f5f9e"/><rect x="${X}" y="${Y+60}" width="${W}" height="62" fill="#4f86c6"/>`+`<text x="${X+6}" y="${Y+12.5}" font-size="10" fill="#fff">⌂ 기능을 선택해 주세요</text>`;
+  h+=btn('copyM',X+8,Y+20,58,44,'📄 복사',false,11)+btn('sendM',X+70,Y+20,58,44,'📤 송신',false,11)+btn('box1',X+132,Y+20,58,20,'사용자박스',false,8)+btn('box2',X+132,Y+44,58,20,'작업박스',false,8);
+  h+=`<text x="${X+8}" y="${Y+84}" font-size="8" fill="#fff">외부메모리</text><text x="${X+6}" y="${Y+114}" font-size="7.5" fill="#e6f0fb">상태확인 · 장비정보 · 언어선택 · 용지설정 · 도움말</text>`;
+ }else if(CP.mode==='copy'){
+  h+=bar('복사할 수 있습니다','#6b4f9e');
+  h+=`<text x="${X+8}" y="${Y+36}" font-size="10" fill="#2b3550">부수</text>`+btn('cMinus',X+40,Y+23,26,20,'−',false,14)+`<rect x="${X+70}" y="${Y+23}" width="36" height="20" fill="#fff" stroke="#8b98a8"/><text x="${X+88}" y="${Y+38}" text-anchor="middle" font-size="14" fill="#2b3550">${CP.copies}</text>`+btn('cPlus',X+110,Y+23,26,20,'+',false,14);
+  h+=`<text x="${X+8}" y="${Y+62}" font-size="10" fill="#2b3550">양면</text>`+btn('d11',X+40,Y+50,72,20,'단면→단면',!CP.dup,9)+btn('d12',X+116,Y+50,72,20,'단면→양면',CP.dup,9);
+  h+=`<text x="${X+8}" y="${Y+88}" font-size="9" fill="#5d6b86">용지: A4 자동 · 배율 100% · 농도 보통</text><text x="${X+8}" y="${Y+110}" font-size="8.5" fill="#3f7fd9">▶ 파란 '복사/시작' 버튼을 누르면 복사돼요</text>`;
+ }else if(CP.mode==='send'){
+  h+=bar('송신할 수 있습니다','#c0392b')+`<text x="${X+8}" y="${Y+29}" font-size="8.5" fill="#5d6b86">수신처를 선택해 주세요</text>`;
+  RCPT.forEach((r,i)=>{h+=btn('r'+i,X+6+(i%3)*63,Y+34+Math.floor(i/3)*28,59,24,'📁 '+r,CP.rcpt===i,r.length>4?7.5:9)});
+  h+=`<text x="${X+8}" y="${Y+106}" font-size="9" fill="#2b3550">수신처: ${CP.rcpt>=0?RCPT[CP.rcpt]:'(없음)'}</text><text x="${X+8}" y="${Y+118}" font-size="8" fill="#3f7fd9">▶ 고른 다음 파란 '시작' 버튼</text>`;
+ }
+ g.innerHTML=h;
+ $('#warnLed').setAttribute('fill',CP.msg?'#ff8a3d':'#4a4f57');
+}
+function cpPaint(){
+ $('#adfG').style.display=CP.lid?'none':'';$('#lidHandle').style.display=CP.lid?'none':'';$('#lidO').style.display=CP.lid?'':'none';
+ $('#adfDoc').style.display=CP.adfDoc?'':'none';$('#adfOutDoc').style.display=CP.adfOut?'':'none';$('#gDoc').style.display=CP.glassDoc?'':'none';
+ [1,2].forEach(n=>{$('#casO'+n).style.display=CP.casOpen===n?'':'none'});
+ document.querySelectorAll('.casPaper').forEach(p=>p.style.display=CP.casPaper?'':'none');
+ cpScreen();pcScreen();
+}
+function cpOut(n,anim){$('#cpOut').innerHTML=Array.from({length:n},(_,i)=>`<g class="${anim?'pageIn':''}" style="animation-delay:${i*.3}s"><g transform="translate(${308+i*31} 238)"><rect width="27" height="36" rx="2" fill="#fff" stroke="#9fb3c8" stroke-width="1.5"/><path d="M5 8 H22 M5 14 H22 M5 20 H18" stroke="#9aa7b7" stroke-width="2" stroke-linecap="round"/><circle cx="13.5" cy="29" r="5.5" fill="#ffe27a"/><text x="13.5" y="32" text-anchor="middle" font-size="8" fill="#2b3550">${i+1}</text></g></g>`).join('')}
+function pcScreen(){
+ const s=$('#scr');if(!s)return;const P=CP.pc;
+ if(!P.dialog){s.innerHTML=`<rect x="155" y="45" width="390" height="44" fill="#e8f0fe"/><text x="170" y="74" font-size="19" fill="#2b3550">📄 ${P.doc}</text>
+  <g class="k" data-k="print"><rect x="420" y="52" width="114" height="30" rx="9" fill="#2f6fde"/><text x="477" y="73" text-anchor="middle" font-size="18" fill="#fff">🖨 인쇄</text><rect class="hit" x="414" y="48" width="126" height="38" rx="10"/></g>
+  <rect x="255" y="100" width="190" height="205" fill="#fff" stroke="#c4d4e3" stroke-width="3"/><text x="350" y="132" text-anchor="middle" font-size="18" fill="#2b3550">${P.doc}</text><path d="M270 160 H430 M270 182 H430 M270 204 H400 M270 226 H430 M270 248 H380" stroke="#9aa7b7" stroke-width="7" stroke-linecap="round"/>`;return}
+ const sel=on=>on?'fill="#ffe27a" stroke="#e0b93a"':'fill="#f4f7fb" stroke="#c4d4e3"';
+ s.innerHTML=`<rect x="155" y="45" width="390" height="270" fill="rgba(30,40,60,.25)"/>
+  <rect x="175" y="58" width="350" height="246" rx="16" fill="#fff" stroke="#9fb3c8" stroke-width="3"/>
+  <text x="196" y="92" font-size="22" fill="#2b3550">🖨 인쇄 (복합기)</text>
+  <text x="196" y="142" font-size="20" fill="#2b3550">매수</text>
+  <g class="k" data-k="minus"><rect x="270" y="116" width="46" height="40" rx="10" fill="#f4f7fb" stroke="#9fb3c8" stroke-width="2"/><text x="293" y="145" text-anchor="middle" font-size="26" fill="#2b3550">−</text><rect class="hit" x="266" y="112" width="54" height="48" rx="12"/></g>
+  <rect x="324" y="116" width="60" height="40" rx="8" fill="#fff" stroke="#c4d4e3" stroke-width="2"/><text x="354" y="146" text-anchor="middle" font-size="26" fill="#2b3550">${P.copies}</text>
+  <g class="k" data-k="plus"><rect x="392" y="116" width="46" height="40" rx="10" fill="#f4f7fb" stroke="#9fb3c8" stroke-width="2"/><text x="415" y="145" text-anchor="middle" font-size="26" fill="#2b3550">+</text><rect class="hit" x="388" y="112" width="54" height="48" rx="12"/></g>
+  <text x="196" y="202" font-size="20" fill="#2b3550">면</text>
+  <g class="k" data-k="one"><rect x="262" y="178" width="110" height="40" rx="10" ${sel(!P.dup)} stroke-width="2"/><text x="317" y="205" text-anchor="middle" font-size="19" fill="#2b3550">📄 단면</text><rect class="hit" x="258" y="174" width="118" height="48" rx="12"/></g>
+  <g class="k" data-k="two"><rect x="384" y="178" width="110" height="40" rx="10" ${sel(P.dup)} stroke-width="2"/><text x="439" y="205" text-anchor="middle" font-size="19" fill="#2b3550">📑 양면</text><rect class="hit" x="380" y="174" width="118" height="48" rx="12"/></g>
+  <g class="k" data-k="cancel"><rect x="262" y="246" width="110" height="42" rx="12" fill="#f4f7fb" stroke="#c4d4e3" stroke-width="2"/><text x="317" y="274" text-anchor="middle" font-size="19" fill="#5d6b86">취소</text><rect class="hit" x="258" y="242" width="118" height="50" rx="12"/></g>
+  <g class="k" data-k="printBtn"><rect x="384" y="246" width="110" height="42" rx="12" fill="#2f6fde"/><text x="439" y="274" text-anchor="middle" font-size="20" fill="#fff">인쇄</text><rect class="hit" x="380" y="242" width="118" height="50" rx="12"/></g>`;
+}
+const DOC_UP=`<svg viewBox="0 0 120 80"><rect x="30" y="6" width="60" height="70" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><path d="M40 20 H80 M40 32 H80 M40 44 H72 M40 56 H80" stroke="#7d8aa0" stroke-width="4" stroke-linecap="round"/></svg>`;
+const DOC_DOWN=`<svg viewBox="0 0 120 80"><rect x="30" y="6" width="60" height="70" rx="3" fill="#f4f7fb" stroke="#9fb3c8" stroke-width="3"/><path d="M60 22 V56 M48 44 L60 56 L72 44" stroke="#f0627a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+const PAPER=`<svg viewBox="0 0 120 80"><g transform="rotate(-6 60 40)"><rect x="22" y="30" width="80" height="44" rx="4" fill="#f4f7fb" stroke="#9fb3c8" stroke-width="3"/><rect x="18" y="22" width="80" height="44" rx="4" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><rect x="14" y="14" width="80" height="44" rx="4" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><text x="54" y="42" text-anchor="middle" font-size="16" fill="#9aa7b7">A4</text></g></svg>`;
+function countStep(n){return {t:'choice',v:'out',q:'종이가 몇 장 나왔는지\n세어 볼까?',make:s=>{const o=[n,n+1,n>1?n-1:n+2];s.opts=shuffle(o).map(x=>x+'장');s.a=s.opts.indexOf(n+'장');s.h='종이 아래 노란 숫자를 보면서 하나씩 세어 봐.';s.ok=`${n}장 맞아!`}}}
+const PRINTER={id:'printer',name:'복합기',icon:'printer',done:'복합기 사용 성공!',
+ modes:[{k:'print',label:'🖨 인쇄'},{k:'copy',label:'📄 복사'},{k:'send',label:'📤 송신(스캔)'},{k:'paper',label:'📥 종이 채우기'}],
+ VIEW:{full:[0,0,700,800],panel:[455,150,250,286],top:[270,-20,430,491],out:[262,110,260,297],pc:[0,110,300,343],tray1:[260,470,440,503],pfront:[260,140,460,526],tray2:[260,530,440,503]},
+ names:k=>CP_NAMES[k],
+ draw(){
+  const cas=(n,y)=>`<g class="k" data-k="cas${n}"><rect x="300" y="${y}" width="370" height="78" rx="6" fill="#33373e" stroke="#25282d" stroke-width="2"/><rect x="398" y="${y+24}" width="170" height="24" rx="10" fill="#1f2227"/><rect x="420" y="${y+30}" width="126" height="12" rx="3" fill="#d9dee5"/><rect x="616" y="${y+20}" width="26" height="30" rx="3" fill="#1f2227"/><text x="629" y="${y+42}" text-anchor="middle" font-size="18" fill="#fff">${n}</text><text x="330" y="${y+46}" font-size="15" fill="#aeb8c6">카세트 ${n}</text><rect class="hit" x="296" y="${y-2}" width="378" height="82" rx="8"/></g>`;
+  const casOpen=n=>{const y=n===1?525:608;return `<g id="casO${n}" style="display:none"><rect x="286" y="${y}" width="398" height="${800-y}" rx="8" fill="#2a2d33"/><g class="k" data-k="casIn"><rect x="306" y="${y+14}" width="358" height="${800-y-70}" rx="6" fill="#16181c"/><line x1="316" y1="${y+40}" x2="654" y2="${y+40}" stroke="#f0627a" stroke-width="3" stroke-dasharray="8 5"/><text x="640" y="${y+34}" text-anchor="end" font-size="14" fill="#f0627a">▼ MAX (여기까지만)</text><rect x="330" y="${y+60}" width="14" height="${800-y-150}" rx="4" fill="#9cc3f2"/><text x="485" y="${y+(800-y-50)/2+12}" text-anchor="middle" font-size="16" fill="#6f7a89">A4 용지 넣는 곳</text><g class="casPaper" style="display:none"><rect x="356" y="${y+52}" width="290" height="${800-y-130}" rx="3" fill="#fff" stroke="#c4d4e3" stroke-width="2"/><rect x="360" y="${y+48}" width="290" height="${800-y-130}" rx="3" fill="#fff" stroke="#c4d4e3" stroke-width="2"/><text x="505" y="${y+(800-y)/2}" text-anchor="middle" font-size="22" fill="#9aa7b7">A4</text></g><rect class="hit" x="306" y="${y+14}" width="358" height="${800-y-70}" rx="6"/></g><g class="k" data-k="casFront"><rect x="286" y="${800-50}" width="398" height="50" rx="8" fill="#3a3e45"/><text x="485" y="${800-19}" text-anchor="middle" font-size="16" fill="#e6ebf1">카세트 앞쪽 (밀어서 닫기)</text><rect class="hit" x="286" y="${800-54}" width="398" height="54" rx="8"/></g></g>`};
+  const hb=(k,cx,cy,r,fill,label,inner='')=>`<g class="k" data-k="${k}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="#15171a" stroke-width="1"/>${inner}<text x="${cx}" y="${cy-r-3}" text-anchor="middle" font-size="7" fill="#e6ebf1">${label}</text><circle class="hit" cx="${cx}" cy="${cy}" r="${r+5}"/></g>`;
+  $('#wm').innerHTML=`<rect x="0" y="0" width="700" height="800" fill="#f3faff"/><rect x="0" y="770" width="700" height="30" fill="#e2c79f"/>
+  <rect x="0" y="300" width="282" height="16" fill="#e7cfae"/><rect x="18" y="316" width="12" height="454" fill="#d6bb94"/><rect x="252" y="316" width="12" height="454" fill="#d6bb94"/>
+  <g transform="translate(-11 144) scale(.42)"><rect x="140" y="30" width="420" height="300" rx="18" fill="#2b3550"/><rect x="155" y="45" width="390" height="270" rx="6" fill="#ffffff"/><g id="scr"></g><path d="M110 330 H590 L626 372 H74 Z" fill="#c9d3de" stroke="#aab7c6" stroke-width="3"/></g>
+  <text x="135" y="350" text-anchor="middle" font-size="15" fill="#7d8aa0">컴퓨터</text>
+  <!-- 복합기 몸체 -->
+  <rect x="296" y="96" width="378" height="680" rx="10" fill="#3a3e45"/>
+  <g id="adfG">
+   <path d="M310 100 L330 44 H646 L664 100 Z" fill="#2e3138"/>
+   <g class="k" data-k="adf"><rect x="356" y="48" width="250" height="26" rx="4" fill="#454a53"/><text x="481" y="66" text-anchor="middle" font-size="12" fill="#cfd6df">원고 넣는 곳 (글씨 ↑)</text><g id="adfDoc" style="display:none"><rect x="400" y="40" width="160" height="30" rx="2" fill="#fff" stroke="#9fb3c8"/><path d="M412 50 H548 M412 58 H530" stroke="#9aa7b7" stroke-width="3"/></g><rect class="hit" x="350" y="40" width="262" height="38" rx="6"/></g>
+   <g class="k" data-k="adfOut"><rect x="370" y="80" width="222" height="16" rx="3" fill="#1f2227"/><text x="481" y="92" text-anchor="middle" font-size="9" fill="#8a96a8">원고 나오는 곳</text><g id="adfOutDoc" style="display:none"><rect x="400" y="78" width="160" height="16" rx="2" fill="#fff" stroke="#9fb3c8"/></g><rect class="hit" x="366" y="76" width="230" height="24" rx="4"/></g>
+  </g>
+  <g id="lidO" style="display:none">
+   <g class="k" data-k="lid"><path d="M306 96 L320 -6 H660 L670 96 Z" fill="#26292e"/><path d="M322 88 L332 6 H648 L656 88 Z" fill="#eef1f4"/><text x="490" y="52" text-anchor="middle" font-size="14" fill="#7d8aa0">뚜껑 (눌러서 닫기)</text><path class="hit" d="M306 96 L320 -6 H660 L670 96 Z"/></g>
+   <g class="k" data-k="glass"><rect x="306" y="100" width="364" height="48" fill="#cfe8f5" stroke="#8aa0b8" stroke-width="2"/><text x="488" y="129" text-anchor="middle" font-size="12" fill="#5d6b86">유리판 (원본을 엎어서 올려요)</text><g id="gDoc" style="display:none"><rect x="314" y="103" width="120" height="42" fill="#f4f7fb" stroke="#9fb3c8"/><text x="374" y="128" text-anchor="middle" font-size="10" fill="#f0627a">원본 (뒷면)</text></g><rect class="hit" x="306" y="100" width="364" height="48"/></g>
+  </g>
+  <g class="k" data-k="lid" id="lidHandle"><rect x="300" y="100" width="370" height="48" fill="#34383f"/><rect x="330" y="140" width="80" height="6" rx="3" fill="#cfd6df"/><text x="470" y="128" text-anchor="middle" font-size="12" fill="#aeb8c6">뚜껑 (들어 올리기)</text><rect class="hit" x="300" y="100" width="370" height="48"/></g>
+  <!-- 내부 출력부 -->
+  <g class="k" data-k="outTray"><rect x="300" y="152" width="166" height="136" rx="6" fill="#1b1d21"/><path d="M304 282 L312 232 H460 L462 282Z" fill="#2c3036"/><text x="383" y="176" text-anchor="middle" font-size="11" fill="#8a96a8">종이 나오는 곳</text><g id="cpOut"></g><rect class="hit" x="300" y="152" width="166" height="136" rx="6"/></g>
+  <!-- 조작부 -->
+  <rect x="470" y="160" width="214" height="184" rx="10" fill="#26292e" stroke="#15171a" stroke-width="2"/>
+  <rect x="479" y="165" width="202" height="128" rx="4" fill="#111"/>
+  <g id="cps"></g>
+  <g class="k" data-k="homeBtn"><rect x="566" y="295" width="28" height="9" rx="3" fill="#15171a" stroke="#5d6470"/><text x="580" y="303" text-anchor="middle" font-size="8" fill="#fff">⌂</text><rect class="hit" x="560" y="292" width="40" height="15"/></g>
+  ${hb('reset',515,329,8,'#f6c933','초기화','<path d="M512 333 l6 -8 M516 333 l6 -8" stroke="#6b5a12" stroke-width="1.5"/>')}
+  ${hb('stop',540,329,8,'#ee6b3b','정지','<circle cx="540" cy="329" r="3.5" fill="none" stroke="#fff" stroke-width="1.2"/>')}
+  ${hb('startBtn',608,327,11,'#3fb3e6','복사/시작','<path d="M608 320 L614 327 L608 334 L602 327Z" fill="none" stroke="#fff" stroke-width="1.6"/>')}
+  ${hb('sleep',664,329,7,'#2a4a9a','절전')}
+  <circle id="warnLed" cx="664" cy="300" r="3" fill="#4a4f57"/><text x="664" y="296" text-anchor="middle" font-size="6" fill="#e6ebf1">주의</text>
+  <rect x="300" y="345" width="370" height="170" fill="#3a3e45"/><text x="320" y="420" font-size="18" fill="#9aa7b7">복합기</text>
+  <g class="k" data-k="power"><circle cx="640" cy="362" r="10" fill="#26292e" stroke="#15171a"/><path d="M636 359 a5 5 0 1 0 8 0 M640 355 v6" stroke="#aeb8c6" stroke-width="1.6" fill="none"/><circle class="hit" cx="640" cy="362" r="15"/></g>
+  ${cas(1,525)}${cas(2,608)}
+  <rect x="300" y="690" width="370" height="80" rx="6" fill="#2e3138"/>
+  ${casOpen(1)}${casOpen(2)}`;
+ },
+ reset(){cpReset();cpPaint();cpOut(0)},
+ press(k){
+  const P=CP.pc;
+  if(k==='minus'){P.copies=Math.max(1,P.copies-1);sBeep()}
+  if(k==='plus'){P.copies=Math.min(9,P.copies+1);sBeep()}
+  if(k==='one'){P.dup=false;sBeep()}
+  if(k==='two'){P.dup=true;sBeep()}
+  if(k==='cancel')toast('지금은 취소하지 말고\n인쇄를 해 보자!');
+  if(k==='cMinus'){CP.copies=Math.max(1,CP.copies-1);sBeep()}
+  if(k==='cPlus'){CP.copies=Math.min(9,CP.copies+1);sBeep()}
+  if(k==='d11'){CP.dup=false;sBeep()}
+  if(k==='d12'){CP.dup=true;sBeep()}
+  if(/^r\d$/.test(k)){CP.rcpt=+k.slice(1);sBeep()}
+  if(k==='homeBtn'){CP.mode='home';sBeep()}
+  if(k==='reset'){CP.copies=1;CP.dup=false;CP.rcpt=-1;sBeep()}
+  cpPaint();
+ },
+ build(mode){
+  mode=mode||pick(['print','copy','send','paper']);M.sc={k:mode};const st=[];
+  const job=(label,n,after)=>{CP.busy=label;cpPaint();cpOut(n,true);setTimeout(()=>{CP.busy='';cpPaint();if(after)after()},n*300+700)};
+  if(mode==='print'){
+   const sc=pickNR('printer-print',[
+    {k:'a',n:4,dup:false,doc:'활동지',q:'모둠 친구 4명에게 나눠 줄\n활동지를 단면으로 4장 인쇄해 줘.'},
+    {k:'b',n:2,dup:true,doc:'가정통신문',q:'가정통신문을 앞뒤로(양면)\n2장 인쇄해 줘.'},
+    {k:'c',n:3,dup:false,doc:'단어 카드',q:'단어 카드를\n단면으로 3장 인쇄해 줘.'},
+    {k:'d',n:1,dup:true,doc:'현장체험 안내문',q:'현장체험 안내문을\n양면으로 1장 인쇄해 줘.'}],['k']);
+   const jam=sc.n>=2&&Math.random()<.4;CP.pc.doc=sc.doc;pcScreen();
+   st.push({t:'tap',v:'pc',k:'print',q:`컴퓨터에서 ${josa(sc.doc,'을','를')} 열었어.\n"인쇄" 버튼을 눌러 줘.`,h:'화면 위쪽 파란색 🖨 "인쇄" 버튼이야.',ok:'인쇄 창이 열렸어!',done:()=>{CP.pc.dialog=true;pcScreen()}});
+   st.push({t:'set',v:'pc',keys:['minus','plus','one','two','cancel'],submitK:'printBtn',q:sc.q,s:'매수와 단면/양면을 맞추고\n파란 "인쇄" 버튼을 눌러 줘.',h:'',
+    check:()=>{const P=CP.pc;if(P.copies!==sc.n)return P.copies<sc.n?{msg:`지금 매수는 ${P.copies}장이야. ${sc.n}장이 되게 + 버튼을 눌러.`,flash:['plus']}:{msg:`지금 매수는 ${P.copies}장이야. ${sc.n}장이 되게 − 버튼을 눌러.`,flash:['minus']};
+     if(P.dup!==sc.dup)return sc.dup?{msg:'앞뒤로 인쇄하려면 "양면"을 골라야 해.',flash:['two']}:{msg:'한쪽 면에만 인쇄하려면 "단면"을 골라야 해.',flash:['one']};return true},
+    ok:'복합기로 보냈어!',done:()=>{CP.pc.dialog=false;pcScreen();if(jam){CP.msg='종이가 걸렸습니다\n도움을 요청하세요';cpPaint();cpOut(1,true)}else job('인쇄 중...',sc.n)}});
+   if(jam)st.push({t:'choice',v:'panel',q:'앗! 복합기 화면에\n"종이가 걸렸습니다"가 떴어. 어떻게 할까?',opts:['종이를 힘껏 잡아당겨요','선생님께 도움을 요청해요','복합기를 손으로 탕탕 쳐요'],a:1,h:'억지로 하면 복합기가 망가지고 다칠 수 있어. 누구에게 물어보면 좋을까?',popup:'맞아!\n종이가 걸리면 억지로 빼지 말고\n어른에게 도움을 요청해.',done:()=>{CP.msg='';job('인쇄 중...',sc.n)}});
+   st.push(countStep(sc.n));
+   st.push({t:'tap',v:'out',k:'outTray',q:'다 나왔어!\n인쇄한 종이를 가져가 줘.',s:'"종이 나오는 곳"을 눌러 봐.',h:'복합기 가운데 움푹 들어간 곳에 종이가 있어.',ok:'인쇄 성공!',done:()=>cpOut(0)});
+  }
+  if(mode==='copy'){
+   const sc=pickNR('printer-copy',[
+    {k:'a',n:3,dup:false,q:'모둠 친구 3명에게 줄\n학습지를 3부 복사해 줘.'},
+    {k:'b',n:2,dup:true,q:'안내문을 앞뒤로(양면)\n2부 복사해 줘.'},
+    {k:'c',n:5,dup:false,q:'반 친구들에게 나눠 줄\n일정표를 5부 복사해 줘.'},
+    {k:'d',n:4,dup:true,q:'회의 자료를 양면으로\n4부 복사해 줘.'}],['k']);
+   st.push({t:'tap',v:'top',k:'lid',q:'복사를 해 볼 거야.\n먼저 복합기 뚜껑을 들어 올려 줘.',s:'"뚜껑 (들어 올리기)"를 눌러 봐.',h:'원고 넣는 곳 바로 아래, 손잡이가 있는 부분이야.',ok:'뚜껑이 열렸어!',done:()=>{CP.lid=true;cpPaint()}});
+   st.push({t:'drag',v:'top',k:'glass',obj:DOC_DOWN,label:'원본 (글씨가 아래로)',q:'원본을 유리판 위에 올려 줘.\n글씨가 아래로 가게 엎어서!',s:'종이를 끌어서 유리판에 놓아 봐.',h:'뚜껑 아래 하늘색 유리판이야.',ok:'원본을 올렸어!',done:()=>{CP.glassDoc=true;cpPaint()}});
+   st.push({t:'tap',v:'top',k:'lid',q:'이제 뚜껑을 살살 닫아 줘.',h:'위로 열린 뚜껑을 눌러 봐.',ok:'뚜껑 닫기 완료!',done:()=>{CP.lid=false;cpPaint()}});
+   st.push({t:'tap',v:'panel',k:'copyM',q:'화면에서 "복사"를 눌러 줘.',h:'종이 그림이 있는 "복사" 버튼이야.',ok:'복사 화면이 나왔어!',done:()=>{CP.mode='copy';cpPaint()}});
+   st.push({t:'set',v:'panel',keys:['cMinus','cPlus','d11','d12','reset','homeBtn'],submitK:'startBtn',q:sc.q,s:'부수와 양면을 맞추고\n파란 "복사/시작" 버튼을 눌러 줘.',h:'',
+    check:()=>{if(CP.mode!=='copy')return{msg:'복사 화면이 아니야. 홈 화면에서 "복사"를 다시 골라 줘.',flash:['copyM']};
+     if(CP.copies!==sc.n)return CP.copies<sc.n?{msg:`지금 부수는 ${CP.copies}부야. ${sc.n}부가 되게 + 를 눌러.`,flash:['cPlus']}:{msg:`지금 부수는 ${CP.copies}부야. ${sc.n}부가 되게 − 를 눌러.`,flash:['cMinus']};
+     if(CP.dup!==sc.dup)return sc.dup?{msg:'앞뒤로 복사하려면 "단면→양면"을 골라야 해.',flash:['d12']}:{msg:'한쪽 면에만 복사하려면 "단면→단면"을 골라야 해.',flash:['d11']};return true},
+    ok:'복사 시작!',done:()=>job('복사 중...',sc.n)});
+   st.push(countStep(sc.n));
+   st.push({t:'tap',v:'out',k:'outTray',q:'복사한 종이를 가져가 줘.',s:'"종이 나오는 곳"을 눌러 봐.',h:'복합기 가운데 움푹 들어간 곳에 종이가 있어.',ok:'복사본 챙기기!',done:()=>cpOut(0)});
+   st.push({t:'tap',v:'top',k:'lid',q:'앗, 잊은 게 있어!\n유리판 위 원본도 꼭 챙겨야 해.',s:'뚜껑을 열어서 원본을 꺼내 줘.',h:'원본은 아직 뚜껑 아래 유리판 위에 있어.',ok:'원본까지 챙겼어!',done:()=>{CP.glassDoc=false;CP.mode='home';cpPaint()}});
+  }
+  if(mode==='send'){
+   const sc=pickNR('printer-send',[
+    {k:'a',r:2,doc:'현장체험학습 신청서',q:'현장체험학습 신청서를\n"행정실"로 보내 줘.'},
+    {k:'b',r:0,doc:'내 그림',q:'내가 그린 그림을 스캔해서\n"우리 반 폴더"에 저장해 줘.'},
+    {k:'c',r:3,doc:'건강 설문지',q:'건강 설문지를\n"보건실"로 보내 줘.'},
+    {k:'d',r:1,doc:'출석부',q:'출석부를\n"교무실"로 보내 줘.'},
+    {k:'e',r:4,doc:'진로 활동지',q:'진로 활동지를\n"진로상담실"로 보내 줘.'}],['k']);
+   st.push({t:'drag',v:'top',k:'adf',obj:DOC_UP,label:sc.doc,q:'"송신"은 종이를 스캔해서\n컴퓨터로 보내는 거야. 원고 넣는 곳에 종이를 올려 줘.',s:'글씨가 위로 보이게 올려 놓아 봐.',h:'복합기 맨 위 "원고 넣는 곳"이야.',ok:'종이를 올렸어!',done:()=>{CP.adfDoc=true;cpPaint()}});
+   st.push({t:'tap',v:'panel',k:'sendM',q:'화면에서 "송신"을 눌러 줘.',h:'"복사" 옆에 있는 "송신" 버튼이야.',ok:'송신 화면이 나왔어!',done:()=>{CP.mode='send';cpPaint()}});
+   st.push({t:'tap',v:'panel',k:'r'+sc.r,q:sc.q,s:'어디로 보낼지 수신처를 골라 줘.',h:`"${RCPT[sc.r]}"이라고 써 있는 버튼을 찾아 봐.`,ok:`수신처: ${RCPT[sc.r]}`,done:()=>{CP.rcpt=sc.r;cpPaint()}});
+   st.push({t:'tap',v:'panel',k:'startBtn',q:'이제 파란 "시작" 버튼을\n눌러서 보내 줘.',h:'동그란 파란색 버튼이야. 위에 "복사/시작"이라고 써 있어.',ok:'보내는 중...',done:()=>{CP.busy='송신 중...';cpPaint();setTimeout(()=>{CP.busy='';CP.adfDoc=false;CP.adfOut=true;CP.mode='home';CP.rcpt=-1;cpPaint();toast(`📤 ${RCPT[sc.r]}로 보냈어!`)},1100)}});
+   st.push({t:'tap',v:'top',k:'adfOut',pre:()=>{CP.adfDoc=false;CP.adfOut=true;cpPaint()},q:'다 보냈어!\n원본 종이를 챙겨 줘.',s:'"원고 나오는 곳"을 눌러 봐.',h:'원고 넣는 곳 바로 아래로 종이가 나와 있어.',ok:'원본 챙기기 완료!',done:()=>{CP.adfOut=false;cpPaint()}});
+  }
+  if(mode==='paper'){
+   const c=pick([1,2]);CP.msg=`카세트 ${c}에\n용지를 넣어 주십시오`;cpPaint();
+   st.push({t:'tap',v:'pfront',k:'cas'+c,q:'앗! 복합기 화면에\n종이가 없다는 글이 떴어.',s:'화면을 읽고 알맞은 카세트(종이 서랍)를 열어 줘.',h:`화면에 "카세트 ${c}"이라고 써 있어. 숫자 ${c}이 붙은 서랍을 열어.`,ok:`카세트 ${c} 열기!`,done:()=>{CP.casOpen=c;cpPaint()}});
+   st.push({t:'drag',v:'tray'+c,k:'casIn',obj:PAPER,label:'A4 종이 묶음',q:'A4 종이 묶음을\n카세트에 넣어 줘.',s:'종이를 끌어서 카세트 안에 놓아 봐.',h:'까만 서랍 안쪽 "A4 용지 넣는 곳"이야.',ok:'종이 쏙!',done:()=>{CP.casPaper=true;cpPaint()}});
+   st.push({t:'choice',v:'tray'+c,q:'종이는 얼마나\n넣어야 할까?',opts:['빨간 MAX 선 아래까지만','MAX 선 위로 꽉꽉 눌러서','딱 한 장만'],a:0,h:'너무 많이 넣으면 종이가 걸려. 빨간 선을 봐.',ok:'MAX 선 아래까지!'});
+   st.push({t:'tap',v:'tray'+c,k:'casFront',q:'이제 카세트를\n끝까지 밀어서 닫아 줘.',h:'서랍 맨 아래 "카세트 앞쪽"을 눌러.',ok:'카세트 닫기 완료!',done:()=>{CP.casOpen=0;CP.casPaper=false;CP.msg='';cpPaint()}});
+   st.push({t:'choice',v:'panel',q:'화면을 봐! 이제\n복합기를 쓸 수 있을까?',opts:['네, 쓸 수 있어요','아니요, 아직 못 써요'],a:0,h:'화면에 빨간 "주의" 글이 사라지고 처음 화면이 나왔어.',ok:'종이 채우기 성공!'});
+  }
+  return st;
+ }
+};
+
+/* =====================================================================
+   5. 파쇄기
+   ===================================================================== */
+const SH={};
+const SH_NAMES={rev:'역전 버튼',start:'시작 버튼',stop:'정지 버튼',slot:'종이 넣는 곳(투입구)',door:'아래 문',bin:'파지 통',trash:'쓰레기 봉투',sheet:'종이'};
+function shReset(){Object.assign(SH,{auto:false,run:false,door:false,binOut:false,level:.3,full:false,jam:false,sheet:'none'})}
+function shPaint(){
+ const L=(id,on,c)=>{const e=$('#'+id);if(e){e.setAttribute('fill',on?c:'#2f3338');e.classList.toggle('blink',on&&c==='#ff4d4d')}};
+ L('led_auto',SH.auto,'#5dff8f');L('led_door',SH.door,'#ff4d4d');L('led_full',SH.full,'#ff4d4d');L('led_sensor',SH.jam,'#ffb020');
+ $('#ring').classList.toggle('spinR',SH.run);document.querySelectorAll('.lbar').forEach((b,i)=>b.setAttribute('fill',SH.run&&i%2===0?'#bfe9ff':'#e9edf1'));
+ $('#doorC2').style.display=SH.door?'none':'';$('#doorO2').style.display=SH.door&&!SH.binOut?'':'none';$('#binOut').style.display=SH.binOut?'':'none';
+ const lv=Math.max(0,Math.min(1,SH.level));['shredIn','shredOut'].forEach(id=>{const r=$('#'+id),H=+r.dataset.h,B=+r.dataset.b;r.setAttribute('y',B-H*lv);r.setAttribute('height',H*lv)});
+ const s=$('#sheet');s.dataset.st=SH.sheet;
+}
+function shFeed(after){SH.sheet='feed';SH.run=true;shPaint();setTimeout(()=>{SH.sheet='none';SH.run=false;SH.level+=.12;shPaint();if(after)after()},1500)}
+const SH_FEW=`<svg viewBox="0 0 120 80"><g transform="rotate(-5 60 40)"><rect x="28" y="20" width="60" height="56" rx="3" fill="#f4f7fb" stroke="#9fb3c8" stroke-width="3"/><rect x="24" y="14" width="60" height="56" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><path d="M34 28 H74 M34 38 H74 M34 48 H66" stroke="#9aa7b7" stroke-width="3" stroke-linecap="round"/></g><text x="100" y="70" font-size="16" fill="#2b3550">3장</text></svg>`;
+const SH_MANY=`<svg viewBox="0 0 120 80"><rect x="20" y="44" width="70" height="30" rx="3" fill="#f4f7fb" stroke="#9fb3c8" stroke-width="3"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="22" x2="88" y1="${48+i*4}" y2="${48+i*4}" stroke="#c4d0dc" stroke-width="1.5"/>`).join('')}<rect x="20" y="12" width="70" height="34" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><text x="55" y="34" text-anchor="middle" font-size="12" fill="#7d8aa0">두꺼운 묶음</text></svg>`;
+const SH_DOC=`<svg viewBox="0 0 120 80"><rect x="34" y="6" width="54" height="70" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="3"/><text x="61" y="26" text-anchor="middle" font-size="10" fill="#2b3550">가정통신문</text><path d="M42 38 H80 M42 48 H80 M42 58 H72" stroke="#9aa7b7" stroke-width="3" stroke-linecap="round"/></svg>`;
+const BIN_FULL=`<svg viewBox="0 0 120 80"><path d="M14 22 H106 L100 74 H20 Z" fill="#3a3e45"/><rect x="18" y="12" width="84" height="18" rx="6" fill="#dcd5f0"/>${Array.from({length:18},(_,i)=>`<path d="M${22+(i*13)%78} ${14+(i*7)%12} l6 ${i%2?4:-3}" stroke="#a99bd6" stroke-width="2"/>`).join('')}</svg>`;
+const SH_POOL=[
+ {id:'s1',n:'다 쓴 종이',k:'paperA4',bin:'ok',h:'종이는 파쇄기에 넣어도 돼.'},
+ {id:'s2',n:'영수증',k:'receipt',bin:'ok',h:'종이 영수증은 파쇄기에 넣어도 돼.'},
+ {id:'s3',n:'종이 봉투',k:'envelope',bin:'ok',h:'종이 봉투는 파쇄기에 넣어도 돼.'},
+ {id:'s4',n:'시험지',k:'paperA4',bin:'ok',h:'종이는 파쇄기에 넣어도 돼.'},
+ {id:'n1',n:'클립 꽂힌 종이',k:'clipdoc',bin:'no',h:'클립은 쇠라서 칼날이 망가져. 클립을 먼저 빼야 해!'},
+ {id:'n2',n:'동전',k:'coin',bin:'no',h:'동전은 절대 넣으면 안 돼. 기계가 고장 나.'},
+ {id:'n3',n:'비닐봉지',k:'bag',bin:'no',h:'비닐은 칼날에 감겨서 고장 나. 넣으면 안 돼.'},
+ {id:'n4',n:'스테이플러 심 종이',k:'staple',bin:'no',h:'스테이플러 심도 쇠야. 먼저 빼고 넣어야 해.'}];
+const SHREDDER={id:'shredder',name:'파쇄기',icon:'shredder',done:'파쇄기 사용 성공!',
+ VIEW:{full:[0,0,700,800],panel:[150,150,400,457],slot:[130,300,440,503]},
+ names:k=>SH_NAMES[k],
+ draw(){
+  const btn=(k,cx,cy,r,t)=>`<g class="k" data-k="${k}"><circle cx="${cx}" cy="${cy}" r="${r+4}" fill="#3b3f45"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#f5f6f7" stroke="#cfd4da" stroke-width="2"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="${r>24?15:13}" fill="#2b3550">${t}</text><circle class="hit" cx="${cx}" cy="${cy}" r="${r+6}"/></g>`;
+  const pill=(x,y,w,t)=>`<rect x="${x}" y="${y}" width="${w}" height="14" rx="7" fill="none" stroke="#e9edf1" stroke-width="1.5"/><text x="${x+w/2}" y="${y+11}" text-anchor="middle" font-size="9" fill="#e9edf1">${t}</text>`;
+  const no=(x,ic)=>`<circle cx="${x}" cy="385" r="16" fill="none" stroke="#e9edf1" stroke-width="2.5"/><text x="${x}" y="391" text-anchor="middle" font-size="15">${ic}</text><line x1="${x-11}" y1="${385+11}" x2="${x+11}" y2="${385-11}" stroke="#e9edf1" stroke-width="2.5"/>`;
+  $('#wm').innerHTML=`<rect x="0" y="0" width="700" height="800" fill="#f3faff"/><rect x="0" y="775" width="700" height="25" fill="#e2c79f"/>
+  <rect x="120" y="150" width="460" height="630" rx="34" fill="#efe9da" stroke="#d6ccb5" stroke-width="4"/>
+  <path d="M136 488 Q136 152 350 140 Q564 152 564 488 Z" fill="#5a5f66"/>
+  <path d="M190 182 Q350 150 510 182 L500 342 Q350 356 200 342 Z" fill="#4a4f56"/>
+  <rect x="262" y="180" width="176" height="16" rx="4" fill="#e3e6ea"/><text x="350" y="192" text-anchor="middle" font-size="9.5" fill="#333">DOCUMENT SHREDDER</text>
+  ${Array.from({length:12},(_,i)=>`<rect class="lbar" x="${266+i*14.5}" y="204" width="8" height="16" rx="4" fill="#e9edf1"/>`).join('')}
+  <g id="ring" style="transform-box:view-box;transform-origin:230px 262px"><circle cx="230" cy="262" r="34" fill="none" stroke="#cfd4da" stroke-width="7" stroke-dasharray="22 8"/></g><circle cx="230" cy="262" r="24" fill="none" stroke="#e9edf1" stroke-width="1.5"/><text x="230" y="266" text-anchor="middle" font-size="11" fill="#e9edf1">동작중</text>
+  <text x="300" y="256" text-anchor="middle" font-size="20" fill="#e9edf1">✂</text><path d="M342 240 h14 v26 l-14 4 Z M356 240 l6 4 v20 l-6 2" fill="none" stroke="#e9edf1" stroke-width="2"/><path d="M398 240 h18 l-3 28 h-12 Z" fill="none" stroke="#e9edf1" stroke-width="2"/><circle cx="403" cy="250" r="1.5" fill="#e9edf1"/><circle cx="409" cy="256" r="1.5" fill="#e9edf1"/><circle cx="405" cy="262" r="1.5" fill="#e9edf1"/>
+  ${pill(282,276,36,'청소')}${pill(332,276,38,'문열림')}${pill(384,276,44,'파지 비움')}
+  <circle id="led_clean" cx="300" cy="298" r="3.5" fill="#2f3338"/><circle id="led_door" cx="351" cy="298" r="3.5" fill="#2f3338"/><circle id="led_full" cx="406" cy="298" r="3.5" fill="#2f3338"/>
+  ${pill(448,226,52,'자 동')}${pill(448,246,52,'수 동')}${pill(448,266,52,'센서회복')}
+  <circle id="led_auto" cx="455" cy="233" r="3" fill="#2f3338"/><circle cx="455" cy="253" r="3" fill="#2f3338"/><circle id="led_sensor" cx="455" cy="273" r="3" fill="#2f3338"/>
+  ${btn('rev',294,322,20,'역전')}${btn('start',350,322,24,'시작')}${btn('stop',406,322,20,'정지')}
+  <rect x="180" y="362" width="340" height="46" rx="6" fill="#4a4f56"/>
+  <path d="M188 398 L202 372 L216 398 Z" fill="none" stroke="#e9edf1" stroke-width="2"/><text x="202" y="395" text-anchor="middle" font-size="12" fill="#e9edf1">!</text>
+  ${no(238,'✋')}${no(278,'💇')}${no(318,'👔')}${no(358,'🧴')}${no(398,'📼')}${no(438,'🪙')}${no(478,'📎')}
+  <rect x="340" y="414" width="20" height="24" rx="3" fill="#fff"/><path d="M350 418 v12 M344 425 l6 7 l6 -7" stroke="#f26b2a" stroke-width="3" fill="none"/>
+  <g id="sheet" data-st="none"><rect x="285" y="330" width="130" height="110" rx="3" fill="#fff" stroke="#9fb3c8" stroke-width="2"/><path d="M300 352 H400 M300 366 H400 M300 380 H380 M300 394 H400" stroke="#9aa7b7" stroke-width="4" stroke-linecap="round"/></g>
+  <g class="k" data-k="slot"><path d="M170 446 Q350 432 530 446 L536 474 Q350 462 164 474 Z" fill="#26292e"/><rect class="hit" x="160" y="428" width="380" height="52"/></g>
+  <rect x="150" y="476" width="400" height="34" rx="6" fill="#e6dfcd"/>${Array.from({length:10},(_,i)=>`<line x1="${190+i*34}" y1="478" x2="${182+i*34}" y2="506" stroke="#cfc6b0" stroke-width="2"/>`).join('')}<rect x="230" y="500" width="240" height="6" rx="3" fill="#a9a293"/>
+  <rect x="226" y="518" width="248" height="70" rx="4" fill="#fff" stroke="#333" stroke-width="2"/><rect x="290" y="522" width="180" height="22" fill="#ffe000"/><text x="380" y="539" text-anchor="middle" font-size="16" fill="#111">⚠ 경 고</text><path d="M240 580 L262 532 L284 580Z" fill="#ffe000" stroke="#111" stroke-width="2"/><text x="262" y="572" text-anchor="middle" font-size="16">⚙</text><text x="380" y="566" text-anchor="middle" font-size="13" fill="#111">회전부 끼임 주의</text>
+  <g id="doorC2" class="k" data-k="door"><rect x="140" y="598" width="420" height="172" rx="10" fill="#ede6d5" stroke="#d6ccb5" stroke-width="3"/><rect x="300" y="612" width="100" height="12" rx="6" fill="#cfc6b0"/><text x="350" y="700" text-anchor="middle" font-size="16" fill="#a99f88">아래 문 (파지 통)</text><rect class="hit" x="140" y="598" width="420" height="172" rx="10"/></g>
+  <g id="doorO2" style="display:none">
+   <rect x="140" y="598" width="420" height="172" fill="#2a2d32"/><rect x="160" y="604" width="190" height="34" rx="3" fill="#fff"/><rect x="160" y="604" width="190" height="10" fill="#e0483e"/><text x="255" y="630" text-anchor="middle" font-size="10" fill="#c0392b">세단부에 절대로 손을 넣지 말 것</text><g class="k" data-k="door"><rect x="380" y="606" width="160" height="30" rx="6" fill="#ede6d5"/><text x="460" y="626" text-anchor="middle" font-size="13" fill="#5d6b86">문 (눌러서 닫기)</text><rect class="hit" x="370" y="600" width="180" height="42"/></g>
+   <g class="k" data-k="bin"><rect x="160" y="646" width="380" height="120" rx="6" fill="#3a3e45" stroke="#1f2227" stroke-width="3"/><rect id="shredIn" data-h="104" data-b="760" x="168" y="720" width="364" height="40" fill="#dcd5f0"/><text x="350" y="706" text-anchor="middle" font-size="14" fill="#f4f7fb">파지 통</text><rect x="320" y="752" width="60" height="10" rx="5" fill="#1f2227"/><rect class="hit" x="160" y="646" width="380" height="120"/></g>
+  </g>
+  <g id="binOut" style="display:none">
+   <rect x="140" y="598" width="420" height="40" fill="#2a2d32"/>
+   <g class="k" data-k="bin"><path d="M110 636 H590 L580 796 H120 Z" fill="#3a3e45" stroke="#1f2227" stroke-width="3"/><rect id="shredOut" data-h="140" data-b="784" x="130" y="700" width="440" height="84" fill="#dcd5f0"/><text x="350" y="664" text-anchor="middle" font-size="15" fill="#f4f7fb">파지 통 (눌러서 밀어 넣기)</text><path class="hit" d="M110 636 H590 L580 796 H120 Z"/></g>
+  </g>
+  <g class="k" data-k="trash"><path d="M600 660 Q590 640 612 636 L668 636 Q690 640 680 660 L690 784 H590 Z" fill="#8b98a8"/><path d="M612 636 Q640 620 668 636" fill="none" stroke="#6f7a89" stroke-width="4"/><text x="640" y="720" text-anchor="middle" font-size="13" fill="#fff">쓰레기</text><text x="640" y="738" text-anchor="middle" font-size="13" fill="#fff">봉투</text><path class="hit" d="M590 620 H690 V790 H590 Z"/></g>`;
+  // 파지 무늬
+  ['shredIn','shredOut'].forEach(id=>{const r=$('#'+id);r.setAttribute('fill','url(#shp)')});
+  $('#wm').insertAdjacentHTML('afterbegin','<defs><pattern id="shp" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#dcd5f0"/><path d="M1 2 l5 4 M8 1 l4 6 M3 8 l6 -2" stroke="#a99bd6" stroke-width="1.6"/></pattern></defs>');
+ },
+ reset(){shReset();shPaint()},
+ press(k){},
+ build(){
+  const all=['safe','jam','stop','empty'],last=LS.get('ppg-last-shred-round')||[];
+  let pool=all.filter(k=>!last.includes(k));if(pool.length<3)pool=all;
+  let round=shuffle(pool).slice(0,3);round.sort((a,b)=>(b==='safe')-(a==='safe'));
+  LS.set('ppg-last-shred-round',round);M.sc={k:round.join(',')};const st=[];
+  const startStep={t:'tap',v:'panel',k:'start',q:'파쇄기의 "시작" 버튼을 눌러 줘.',h:'가운데 제일 큰 동그라미 버튼이야.',ok:'"자동" 불이 켜졌어!',done:()=>{SH.auto=true;shPaint()}};
+  const feed=(obj,label,q,s)=>({t:'drag',v:'slot',k:'slot',obj,label,q,s:s||'종이를 끌어서 투입구에 살짝 놓아 봐.',h:'오렌지색 화살표 아래 까만 틈이 투입구야.',ok:'슝~ 잘게 잘렸어!',done:()=>shFeed()});
+  round.forEach((sc,n)=>{
+   const tag=`[상황 ${n+1} / 3]\n`,first=st.length;
+   if(sc==='safe'){
+    const items=shuffle([...shuffle(SH_POOL.filter(i=>i.bin==='ok')).slice(0,3),...shuffle(SH_POOL.filter(i=>i.bin==='no')).slice(0,3)]);
+    st.push({t:'sort',q:'파쇄기에 넣어도 될까?\n나눠 담아 볼까?',s:'쇠나 비닐은 칼날을 망가뜨려.',items,ok:'다 나눴어!',bins:[{b:'ok',label:'파쇄기 OK',svg:SH_FEW.replace(/<text[^>]*>3장<\/text>/,'')},{b:'no',label:'넣으면 안 돼요',svg:'<svg viewBox="0 0 120 80"><circle cx="60" cy="40" r="30" fill="#fff" stroke="#e0483e" stroke-width="6"/><line x1="40" y1="60" x2="80" y2="20" stroke="#e0483e" stroke-width="6"/></svg>'}]});
+    st.push({t:'choice',v:'panel',q:'파쇄기를 쓸 때\n꼭 조심할 점은?',opts:['손가락·긴 머리·넥타이가 투입구에 닿지 않게 해요','투입구 안을 손으로 만져 봐요','종이를 손으로 꾹꾹 밀어 넣어요'],a:0,h:'경고 스티커를 봐. "회전부 끼임 주의"라고 써 있어.',popup:'맞아!\n손가락, 긴 머리, 넥타이, 목걸이가\n투입구에 빨려 들어가지 않게 조심해.'});
+    st.push(startStep);
+    st.push(feed(SH_FEW,'종이 3장','이제 다 쓴 종이 3장을\n투입구에 넣어 줘.'));
+   }
+   if(sc==='jam'){
+    st.push(Object.assign({},startStep,{q:'종이를 버릴 거야.\n먼저 "시작" 버튼을 눌러 줘.'}));
+    st.push({t:'drag',v:'slot',k:'slot',obj:SH_MANY,label:'두꺼운 종이 묶음',q:'두꺼운 종이 묶음을\n한꺼번에 넣어 볼까?',s:'종이 묶음을 끌어서 투입구에 놓아 봐.',h:'오렌지색 화살표 아래 투입구야.',ok:'드르륵...?',done:()=>{SH.sheet='half';SH.run=true;shPaint();setTimeout(()=>{SH.run=false;SH.jam=true;shPaint()},700)}});
+    st.push({t:'choice',v:'panel',q:'앗! 종이가 너무 많아서\n중간에 끼어 멈췄어. 어떻게 할까?',opts:['"역전" 버튼을 눌러 종이를 빼요','손을 넣어서 종이를 밀어요','종이를 더 넣어요'],a:0,h:'끼인 곳에 손을 넣으면 정말 위험해. 거꾸로 돌리는 버튼이 있어.',popup:'맞아!\n종이가 끼면 "역전" 버튼을 눌러\n종이를 거꾸로 빼내.'});
+    st.push({t:'tap',v:'panel',k:'rev',q:'"역전" 버튼을 눌러 줘.',h:'"시작" 왼쪽에 있는 버튼이야.',ok:'종이가 거꾸로 나왔어!',done:()=>{SH.sheet='ready';SH.jam=false;shPaint()}});
+    st.push({t:'tap',v:'slot',k:'slot',q:'나온 종이 묶음을\n꺼내 줘.',s:'투입구 위의 종이를 눌러 봐.',h:'투입구 위로 종이가 올라와 있어.',ok:'꺼냈어!',done:()=>{SH.sheet='none';shPaint()}});
+    st.push({t:'choice',v:'slot',q:'다시 넣을 때는\n어떻게 넣을까?',opts:['조금씩 나눠서 넣어요','더 많이 한꺼번에 넣어요','접어서 두껍게 넣어요'],a:0,h:'종이가 너무 많으면 또 끼어.',ok:'조금씩!'});
+    st.push(feed(SH_FEW,'종이 3장','이번엔 3장만\n투입구에 넣어 줘.'));
+   }
+   if(sc==='stop'){
+    st.push(Object.assign({},startStep,{q:'종이를 버릴 거야.\n먼저 "시작" 버튼을 눌러 줘.'}));
+    st.push({t:'drag',v:'slot',k:'slot',obj:SH_DOC,label:'가정통신문',q:'종이를 투입구에 넣어 줘.',s:'종이를 끌어서 투입구에 놓아 봐.',h:'오렌지색 화살표 아래 투입구야.',ok:'드르륵...',done:()=>{SH.sheet='slow';SH.run=true;shPaint()}});
+    st.push({t:'tap',v:'panel',k:'stop',q:'앗! 오늘 집에 가져가야 할\n가정통신문이었어! 빨리 멈춰!',h:'"시작" 오른쪽 "정지" 버튼이야.',ok:'멈췄어! 휴~',done:()=>{SH.run=false;SH.sheet='half';shPaint()}});
+    st.push({t:'tap',v:'panel',k:'rev',q:'종이를 다시 꺼내야 해.\n거꾸로 돌리는 버튼을 눌러 줘.',h:'"역전" 버튼은 종이를 거꾸로 빼 줘.',ok:'종이가 나왔어!',done:()=>{SH.sheet='ready';shPaint()}});
+    st.push({t:'tap',v:'slot',k:'slot',q:'가정통신문을 꺼내 줘.',s:'투입구 위의 종이를 눌러 봐.',h:'투입구 위로 종이가 올라와 있어.',ok:'가정통신문을 지켰어!',done:()=>{SH.sheet='none';SH.auto=false;shPaint()}});
+   }
+   if(sc==='empty'){
+    st.push({t:'choice',v:'panel',pre0:()=>{SH.level=1;SH.full=true;shPaint()},q:'"시작"을 눌렀는데 파쇄기가\n움직이지 않아. 왜 그럴까?',s:'빨간 불이 깜빡이는 그림 아래 글자를 읽어 봐.',opts:['파지 통이 꽉 찼어요','종이가 너무 적어요','시작을 너무 살살 눌렀어요'],a:0,h:'빨간 불 아래에 "파지 비움"이라고 써 있어. 잘린 종이(파지)를 비우라는 뜻이야.',ok:'파지 통을 비우자!'});
+    st.push({t:'tap',v:'full',k:'door',q:'아래 문을 열어 줘.',h:'경고 스티커 아래 큰 문이야.',ok:'문이 열렸어!',done:()=>{SH.door=true;shPaint()}});
+    st.push({t:'tap',v:'full',k:'bin',q:'파지 통을 앞으로\n당겨서 꺼내 줘.',h:'문 안쪽의 까만 통이야.',ok:'영차!',done:()=>{SH.binOut=true;shPaint()}});
+    st.push({t:'drag',v:'full',k:'trash',obj:BIN_FULL,label:'가득 찬 파지',q:'잘린 종이를\n쓰레기 봉투에 쏟아 줘.',s:'파지를 끌어서 쓰레기 봉투에 놓아 봐.',h:'오른쪽 회색 쓰레기 봉투야.',ok:'싹 비웠어!',done:()=>{SH.level=0;SH.full=false;shPaint()}});
+    st.push({t:'tap',v:'full',k:'bin',q:'빈 파지 통을\n다시 밀어 넣어 줘.',h:'꺼낸 파지 통을 눌러 봐.',ok:'쏙!',done:()=>{SH.binOut=false;shPaint()}});
+    st.push({t:'tap',v:'full',k:'door',q:'문을 꼭 닫아 줘.\n문이 열려 있으면 작동하지 않아.',h:'열린 문 쪽을 눌러 봐.',ok:'문 닫기 완료!',done:()=>{SH.door=false;shPaint()}});
+    st.push(Object.assign({},startStep,{q:'이제 다시 "시작" 버튼을\n눌러 줘.'}));
+    st.push(feed(SH_FEW,'종이 3장','다 쓴 종이 3장을\n투입구에 넣어 줘.'));
+   }
+   const f=st[first];f.q=tag+f.q;const p0=f.pre0;f.pre=()=>{if(n>0){shReset();shPaint();toast(`다음 상황!\n${n+1} / 3`)}if(p0)p0()};
+  });
+  return st;
+ }
+};
+
+/* =====================================================================
+   6. 전자레인지
+   ===================================================================== */
+const MW={};
+const MW_NAMES={aHeat:'자동 데우기 버튼',aCook:'자동 조리 버튼',life:'생활 지혜 버튼',frozen:'냉동 식품 버튼',defrost:'해동 버튼',deo:'탈취 버튼',eco:'절전 버튼',m5:'5분 버튼',m1:'1분 버튼',s10:'10초 버튼',cancel:'취소 버튼',start:'조리시작 버튼',doorBtn:'문 열림 버튼',door:'전자레인지 문',cavity:'전자레인지 안',foodIn:'음식'};
+const MW_MENU={aHeat:{c:'A',t:'자동 데우기',m:['밥','국/찌개','우유']},aCook:{c:'C',t:'자동 조리',m:['계란찜','즉석밥','라면']},life:{c:'L',t:'생활 지혜',m:['젖병소독','스팀타월']},frozen:{c:'F',t:'냉동 식품',m:['냉동밥','냉동만두','냉동피자']}};
+const mwT=t=>{const m=Math.floor(t/60),s=t%60;return m&&s?`${m}분 ${s}초`:m?`${m}분`:`${s}초`};
+const mwD=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+function mwReset(){Object.assign(MW,{open:false,time:0,menu:null,g:0,food:null,run:false,end:false})}
+function mwPaint(){
+ const d=$('#mwDisp'),sub=$('#mwSub');
+ let t='',u='';
+ if(MW.end){t='End';u='다 됐어요!'}
+ else if(MW.menu){const mm=MW_MENU[MW.menu.k];t=`${mm.c}-${MW.menu.n}`;u=`${mm.t} ${MW.menu.n}. ${mm.m[MW.menu.n-1]}`}
+ else if(MW.g){t=String(MW.g);u=`해동 ${MW.g}g`}
+ else if(MW.time||MW.run){t=mwD(MW.time);u=MW.run?'데우는 중...':''}
+ else t='- - - -';
+ d.textContent=t;sub.textContent=u;
+ $('#mwDoorC').style.display=MW.open?'none':'';$('#mwDoorO').style.display=MW.open?'':'none';
+ $('#mwCavHit').style.display=MW.open?'':'none';
+ $('#mwWin').setAttribute('opacity',MW.run?.3:1);$('#mwGlow').style.display=(MW.run||MW.open)?'':'none';
+ $('#mwGlow').setAttribute('opacity',MW.run?.45:.18);
+ const f=$('#foodIn');f.innerHTML=MW.food?`<g transform="translate(197 452) scale(1.3)">${MW_FOOD[MW.food]}</g><rect class="hit" x="190" y="440" width="170" height="120"/>`:'';
+ f.style.display=MW.food&&(MW.open||MW.run)?'':'none';f.classList.toggle('wob',MW.run);
+}
+function mwRun(t){
+ MW.time=t;MW.run=true;MW.end=false;MW.menu=null;MW.g=0;mwPaint();
+ const t0=t,n=9;let i=0;
+ const tick=()=>{i++;MW.time=Math.max(0,Math.round(t0*(1-i/n)/10)*10);if(i>=n){MW.time=0;MW.run=false;MW.end=true}mwPaint();if(i<n)setTimeout(tick,105);else sPop()};
+ setTimeout(tick,105);
+}
+const BOWL=c=>`<path d="M22 40 H98 Q94 74 60 76 Q26 74 22 40Z" fill="${c||'#fff'}" stroke="#9aa7b7" stroke-width="3"/>`;
+const PLATE=`<ellipse cx="60" cy="62" rx="48" ry="12" fill="#fff" stroke="#9aa7b7" stroke-width="3"/>`;
+const MW_FOOD={
+ rice:`<ellipse cx="60" cy="40" rx="36" ry="16" fill="#fff" stroke="#d8dde3" stroke-width="2"/>${BOWL('#f3f6fa')}<path d="M44 34 l3 2 M58 30 l3 2 M70 36 l3 2 M52 40 l3 2" stroke="#d8dde3" stroke-width="2"/>`,
+ soup:`${BOWL('#f3f6fa')}<ellipse cx="60" cy="40" rx="37" ry="9" fill="#e8833a"/><circle cx="48" cy="39" r="4" fill="#fff4c9"/><rect x="64" y="35" width="10" height="7" fill="#7cc36b"/><path d="M28 30 Q60 4 96 24" fill="none" stroke="#c7d0da" stroke-width="5" stroke-linecap="round"/>`,
+ milk:`<rect x="38" y="18" width="40" height="56" rx="7" fill="#fff" stroke="#9aa7b7" stroke-width="3"/><path d="M78 30 q16 0 16 14 q0 14 -16 14" fill="none" stroke="#9aa7b7" stroke-width="4"/><ellipse cx="58" cy="22" rx="18" ry="4" fill="#fffdf6"/>`,
+ cocoa:`<rect x="38" y="18" width="40" height="56" rx="7" fill="#ffb3c7" stroke="#d98aa0" stroke-width="3"/><path d="M78 30 q16 0 16 14 q0 14 -16 14" fill="none" stroke="#d98aa0" stroke-width="4"/><ellipse cx="58" cy="22" rx="18" ry="4" fill="#8a5a3c"/>`,
+ instant:`<rect x="26" y="26" width="68" height="44" rx="10" fill="#fff" stroke="#9aa7b7" stroke-width="3"/><rect x="30" y="22" width="60" height="10" rx="4" fill="#e9f3ff" stroke="#9aa7b7" stroke-width="2"/><text x="60" y="56" text-anchor="middle" font-size="13" fill="#e0483e">즉석밥</text>`,
+ egg:`${BOWL('#fbe3c8')}<ellipse cx="60" cy="40" rx="37" ry="10" fill="#ffd95a"/><circle cx="52" cy="38" r="2" fill="#7cc36b"/><circle cx="66" cy="41" r="2" fill="#7cc36b"/>`,
+ dumpling:`${PLATE}${[36,60,84].map(x=>`<path d="M${x-15} 58 Q${x} 30 ${x+15} 58 Z" fill="#f7f3e8" stroke="#c9bfa6" stroke-width="2"/>`).join('')}`,
+ pizza:`${PLATE}<ellipse cx="60" cy="56" rx="38" ry="11" fill="#f2b84b" stroke="#d4943a" stroke-width="3"/><circle cx="46" cy="55" r="4" fill="#d64545"/><circle cx="66" cy="52" r="4" fill="#d64545"/><circle cx="74" cy="59" r="4" fill="#d64545"/>`,
+ meat:`<rect x="18" y="34" width="84" height="36" rx="6" fill="#fff" stroke="#9aa7b7" stroke-width="3"/><path d="M30 44 Q50 34 70 44 Q92 46 86 58 Q60 68 34 60 Q24 54 30 44Z" fill="#e57373" stroke="#c0504d" stroke-width="2"/><path d="M44 50 q12 -6 24 2" stroke="#fff" stroke-width="3" fill="none"/><text x="60" y="30" text-anchor="middle" font-size="12" fill="#4a90c2">❄ 냉동</text>`,
+ side:`<rect x="20" y="30" width="80" height="42" rx="8" fill="#eef6ff" stroke="#9aa7b7" stroke-width="3"/><line x1="60" y1="32" x2="60" y2="70" stroke="#9aa7b7" stroke-width="2"/><circle cx="34" cy="50" r="6" fill="#7cc36b"/><circle cx="46" cy="56" r="6" fill="#7cc36b"/><rect x="66" y="42" width="26" height="16" rx="4" fill="#d9773b"/>`,
+ potato:`${PLATE}<ellipse cx="46" cy="52" rx="22" ry="9" fill="#8e4f8f" transform="rotate(-12 46 52)"/><ellipse cx="74" cy="54" rx="22" ry="9" fill="#9b5a9c" transform="rotate(10 74 54)"/>`,
+ tteok:`${PLATE}${[38,54,70,86].map((x,i)=>`<rect x="${x-9}" y="${42+(i%2)*4}" width="16" height="14" rx="5" fill="#fbfbf5" stroke="#cfcbbd" stroke-width="2"/>`).join('')}`,
+ dosirak:`<rect x="18" y="26" width="84" height="46" rx="8" fill="#fff" stroke="#9aa7b7" stroke-width="3"/><rect x="24" y="32" width="40" height="34" rx="4" fill="#fff" stroke="#d8dde3"/><rect x="68" y="32" width="28" height="16" rx="3" fill="#d9773b"/><rect x="68" y="50" width="28" height="16" rx="3" fill="#7cc36b"/>`
+};
+const mwFood=k=>`<svg viewBox="0 0 120 80">${MW_FOOD[k]}</svg>`;
+const MWI={
+ mw_bowl:`<rect x="12" y="30" width="56" height="34" rx="8" fill="#fff" stroke="#9aa7b7" stroke-width="3"/><rect x="10" y="24" width="60" height="10" rx="4" fill="#bfe3ff" stroke="#8ab6d6" stroke-width="2"/><rect x="28" y="40" width="24" height="16" rx="2" fill="none" stroke="#4a90c2" stroke-width="2"/><path d="M32 46 q4 -3 8 0 t8 0 M32 51 q4 -3 8 0 t8 0" stroke="#4a90c2" stroke-width="1.5" fill="none"/>`,
+ mw_glass:`<path d="M12 30 H68 L62 64 Q40 70 18 64 Z" fill="rgba(200,230,245,.65)" stroke="#8ab6d6" stroke-width="3"/><path d="M20 36 L24 58" stroke="#fff" stroke-width="3"/>`,
+ mw_plate:`<ellipse cx="40" cy="48" rx="32" ry="14" fill="#fff" stroke="#9aa7b7" stroke-width="3"/><ellipse cx="40" cy="47" rx="18" ry="7" fill="none" stroke="#e1e6ec" stroke-width="2"/>`,
+ mw_mug:`<rect x="20" y="18" width="34" height="46" rx="6" fill="#ffe08a" stroke="#d9b24a" stroke-width="3"/><path d="M54 28 q14 0 14 12 q0 12 -14 12" fill="none" stroke="#d9b24a" stroke-width="4"/>`,
+ mw_foil:`<rect x="8" y="30" width="54" height="22" rx="10" fill="#d7dce2" stroke="#9aa3ad" stroke-width="3"/><ellipse cx="62" cy="41" rx="6" ry="11" fill="#bfc6ce" stroke="#9aa3ad" stroke-width="2"/><path d="M14 52 L22 70 L40 62 L52 72 L60 52" fill="#e6e9ed" stroke="#9aa3ad" stroke-width="2"/>`,
+ mw_spoon:`<ellipse cx="22" cy="24" rx="12" ry="16" fill="#cfd5dc" stroke="#8d96a0" stroke-width="3" transform="rotate(-40 22 24)"/><path d="M30 34 L66 70" stroke="#8d96a0" stroke-width="6" stroke-linecap="round"/>`,
+ mw_steel:`<path d="M10 34 H70 Q66 68 40 70 Q14 68 10 34Z" fill="#cfd5dc" stroke="#8d96a0" stroke-width="3"/><path d="M20 42 Q24 58 34 62" stroke="#fff" stroke-width="3" fill="none"/>`,
+ mw_egg:`<ellipse cx="40" cy="42" rx="20" ry="26" fill="#f6e7cf" stroke="#c9ad85" stroke-width="3"/><path d="M30 32 q4 -6 8 -6" stroke="#fff" stroke-width="3" fill="none"/>`,
+ mw_can:`<rect x="22" y="14" width="36" height="54" rx="5" fill="#e0483e" stroke="#a8322b" stroke-width="3"/><ellipse cx="40" cy="15" rx="18" ry="4" fill="#cfd5dc" stroke="#8d96a0" stroke-width="2"/><rect x="22" y="34" width="36" height="12" fill="#fff"/>`,
+ mw_gold:`<ellipse cx="40" cy="48" rx="32" ry="14" fill="#fff" stroke="#d4a72c" stroke-width="5"/><ellipse cx="40" cy="47" rx="20" ry="7" fill="none" stroke="#d4a72c" stroke-width="2"/>`
+};
+const MW_POOL=[
+ {id:'o1',n:'전자레인지용 그릇',k:'mw_bowl',bin:'ok',h:'"전자레인지 사용 가능" 표시가 있는 그릇은 괜찮아.'},
+ {id:'o2',n:'유리 그릇',k:'mw_glass',bin:'ok',h:'내열 유리 그릇은 넣어도 돼.'},
+ {id:'o3',n:'무늬 없는 접시',k:'mw_plate',bin:'ok',h:'무늬 없는 도자기 접시는 넣어도 돼.'},
+ {id:'o4',n:'머그컵',k:'mw_mug',bin:'ok',h:'도자기 머그컵은 넣어도 돼.'},
+ {id:'x1',n:'알루미늄 호일',k:'mw_foil',bin:'no',h:'호일은 쇠라서 불꽃이 튀어. 넣으면 안 돼!'},
+ {id:'x2',n:'쇠 숟가락',k:'mw_spoon',bin:'no',h:'쇠 숟가락은 불꽃이 튀어. 꼭 빼고 돌려야 해.'},
+ {id:'x3',n:'스테인리스 그릇',k:'mw_steel',bin:'no',h:'스테인리스는 쇠야. 불꽃이 튀어서 위험해.'},
+ {id:'x4',n:'껍질째 달걀',k:'mw_egg',bin:'no',h:'껍질째 달걀은 펑 터질 수 있어.'},
+ {id:'x5',n:'음료수 캔',k:'mw_can',bin:'no',h:'캔은 쇠로 만들었어. 넣으면 안 돼.'},
+ {id:'x6',n:'금테 두른 접시',k:'mw_gold',bin:'no',h:'금색 테두리도 쇠라서 불꽃이 튀어.'}];
+const MICROWAVE={id:'microwave',name:'전자레인지',icon:'microwave',done:'전자레인지 사용 성공!',
+ VIEW:{full:[0,110,700,600],panel:[440,188,300,445],inside:[20,170,520,480]},
+ names:k=>MW_NAMES[k],
+ draw(){
+  const mb=(k,x,y,t1,t2)=>`<g class="k" data-k="${k}"><rect x="${x}" y="${y}" width="56" height="34" rx="6" fill="#fff" stroke="#9aa3ad" stroke-width="1.6"/><text x="${x+28}" y="${y+14}" text-anchor="middle" font-size="10.5" fill="#333" letter-spacing="3">${t1}</text><text x="${x+28}" y="${y+27}" text-anchor="middle" font-size="10.5" fill="#333" letter-spacing="3">${t2}</text><rect class="hit" x="${x-2}" y="${y-2}" width="60" height="38"/></g>`;
+  const ml=(y,arr)=>arr.map((m,i)=>`<text x="596" y="${y+10+i*10.5}" font-size="8" fill="#444">${i+1}. ${m}</text>`).join('');
+  const sb=(k,x,y,w,t,sub)=>`<g class="k" data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="30" rx="6" fill="#fff" stroke="#9aa3ad" stroke-width="1.6"/><text x="${x+w/2}" y="${y+(sub?15:20)}" text-anchor="middle" font-size="10.5" fill="#333">${t}</text>${sub?`<text x="${x+w/2}" y="${y+25}" text-anchor="middle" font-size="6.5" fill="#333">${sub}</text>`:''}<rect class="hit" x="${x-1}" y="${y-2}" width="${w+2}" height="34"/></g>`;
+  $('#wm').innerHTML=`<defs><linearGradient id="mwMir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b525c"/><stop offset=".55" stop-color="#2b2f35"/><stop offset="1" stop-color="#3d434b"/></linearGradient></defs>
+  <rect x="0" y="0" width="700" height="800" fill="#f3faff"/><rect x="0" y="650" width="700" height="150" fill="#9ccc3c"/><rect x="0" y="642" width="700" height="14" fill="#eef0f2"/>
+  <rect x="20" y="176" width="660" height="466" rx="22" fill="#fbfbfb" stroke="#d9dde2" stroke-width="4"/>
+  <g id="mwCav"><rect x="40" y="198" width="472" height="424" fill="#4a4d52"/><rect x="92" y="244" width="368" height="290" fill="#2a2c30"/><path d="M40 622 L92 534 H460 L512 622Z" fill="#3a3d42"/><path d="M40 198 L92 244 M512 198 L460 244" stroke="#3a3d42" stroke-width="3"/>
+   <rect x="150" y="206" width="252" height="28" rx="2" fill="#111"/><text x="276" y="225" text-anchor="middle" font-size="12" fill="#fff">⚠ 주의: 쇠·호일·꽉 닫힌 그릇 금지</text>
+   <ellipse cx="276" cy="560" rx="172" ry="42" fill="rgba(190,210,225,.35)" stroke="#b8c6d3" stroke-width="3"/><ellipse cx="276" cy="560" rx="120" ry="27" fill="none" stroke="#8796a5" stroke-width="2"/>
+   <rect id="mwGlow" x="40" y="198" width="472" height="424" fill="#ffd66b" opacity=".18" style="display:none"/>
+   <g id="mwCavHit" class="k" data-k="cavity" style="display:none"><rect class="hit" x="60" y="240" width="430" height="370"/></g>
+   <g id="foodIn" class="k" data-k="foodIn"></g></g>
+  <g id="mwDoorC" class="k" data-k="door"><path d="M48 192 H502 Q516 192 516 206 V614 Q516 628 502 628 H48 Q34 628 34 614 V206 Q34 192 48 192 Z M62 220 V600 H488 V220 Z" fill="#fff" fill-rule="evenodd" stroke="#dfe3e8" stroke-width="3"/><rect id="mwWin" x="62" y="220" width="426" height="380" rx="6" fill="url(#mwMir)"/><path d="M90 590 L240 230 H290 L140 590Z" fill="#fff" opacity=".07"/><text x="110" y="588" font-size="16" fill="#888" opacity=".6">LG</text><rect class="hit" x="34" y="192" width="482" height="436"/></g>
+  <g id="mwDoorO" class="k" data-k="door" style="display:none"><polygon points="36,192 4,168 4,664 36,630" fill="#fff" stroke="#d9dde2" stroke-width="3"/><polygon points="30,206 12,192 12,640 30,616" fill="#2b2f35"/><rect class="hit" x="0" y="160" width="62" height="510"/></g>
+  <rect x="522" y="194" width="148" height="432" rx="10" fill="#fff" stroke="#e2e5e9" stroke-width="2"/>
+  <rect x="532" y="206" width="128" height="54" rx="4" fill="#1d1f23"/><text id="mwDisp" x="596" y="244" text-anchor="middle" font-size="28" font-weight="bold" font-family="'Courier New',monospace" fill="#ff5a4a">- - - -</text>
+  <rect x="530" y="266" width="132" height="312" rx="3" fill="#f6f1e4"/><text id="mwSub" x="596" y="281" text-anchor="middle" font-size="10" fill="#c0392b"></text>
+  ${mb('aHeat',534,288,'자 동','데우기')}${ml(288,MW_MENU.aHeat.m)}
+  ${mb('aCook',534,328,'자 동','조 리')}${ml(328,MW_MENU.aCook.m)}
+  ${mb('life',534,368,'생 활','지 혜')}${ml(370,MW_MENU.life.m)}
+  ${mb('frozen',534,408,'냉 동','식 품')}${ml(408,MW_MENU.frozen.m)}
+  ${sb('defrost',534,450,38,'해동','+100g')}${sb('deo',577,450,38,'탈취')}${sb('eco',620,450,38,'절전')}
+  <rect x="534" y="490" width="124" height="30" rx="6" fill="#fff" stroke="#9aa3ad" stroke-width="1.6"/><line x1="575" y1="496" x2="575" y2="514" stroke="#9aa3ad"/><line x1="617" y1="496" x2="617" y2="514" stroke="#9aa3ad"/>
+  ${[['m5',534,'5분'],['m1',575,'1분'],['s10',617,'10초']].map(([k,x,t])=>`<g class="k" data-k="${k}"><text x="${x+21}" y="510" text-anchor="middle" font-size="11" fill="#333">${t}</text><rect class="hit" x="${x}" y="488" width="41" height="34"/></g>`).join('')}
+  <g class="k" data-k="cancel"><rect x="534" y="530" width="50" height="38" rx="6" fill="#fff" stroke="#9aa3ad" stroke-width="1.6"/><text x="559" y="554" text-anchor="middle" font-size="13" fill="#d0312d">취소</text><rect class="hit" x="532" y="528" width="54" height="42"/></g>
+  <g class="k" data-k="start"><rect x="588" y="530" width="70" height="38" rx="6" fill="#fff" stroke="#9aa3ad" stroke-width="1.6"/><text x="623" y="550" text-anchor="middle" font-size="12.5" fill="#2a6fdb">조리시작</text><text x="623" y="562" text-anchor="middle" font-size="6.5" fill="#333">데우기 (+30초)</text><rect class="hit" x="586" y="528" width="74" height="42"/></g>
+  <g class="k" data-k="doorBtn"><rect x="534" y="586" width="124" height="32" rx="4" fill="#fff" stroke="#cfd4da" stroke-width="2"/><text x="596" y="606" text-anchor="middle" font-size="9" fill="#9aa3ad">문 열림</text><rect class="hit" x="532" y="584" width="128" height="36"/></g>`;
+ },
+ reset(){mwReset();mwPaint()},
+ press(k){
+  if(MW.end)MW.end=false;
+  if(k==='m5'||k==='m1'||k==='s10'){MW.menu=null;MW.g=0;MW.time=Math.min(5940,MW.time+({m5:300,m1:60,s10:10})[k])}
+  else if(k==='cancel'){MW.time=0;MW.menu=null;MW.g=0}
+  else if(MW_MENU[k]){const L=MW_MENU[k].m.length;MW.time=0;MW.g=0;MW.menu=MW.menu&&MW.menu.k===k?{k,n:MW.menu.n%L+1}:{k,n:1}}
+  else if(k==='defrost'){MW.time=0;MW.menu=null;MW.g=Math.min(2000,MW.g+100)}
+  else return;
+  sPop();mwPaint();
+ },
+ build(){
+  const all=['safe','time','quick','auto','defrost','cancel'],last=LS.get('ppg-last-mw-round')||[];
+  let round;do{round=shuffle(all).slice(0,3)}while(round.filter(k=>last.includes(k)).length>1);round.sort((a,b)=>(b==='safe')-(a==='safe'));
+  LS.set('ppg-last-mw-round',round);M.sc={k:round.join(',')};const st=[];
+  const pk=(key,list)=>{const l=LS.get('ppg-last-mw-'+key);let c=list.filter(x=>x.f!==l);if(!c.length)c=list;const x=c[Math.floor(Math.random()*c.length)];LS.set('ppg-last-mw-'+key,x.f);return x};
+  const KEYS=['aHeat','aCook','life','frozen','defrost','deo','eco','m5','m1','s10','cancel'];
+  const setTime=(T,q)=>({t:'set',v:'panel',keys:KEYS,submitK:'start',q,s:`5분, 1분, 10초 버튼으로 ${mwT(T)}을 만들고\n"조리시작"을 눌러 줘.`,h:'',ok:'데우기 시작!',
+   check(){if(MW.menu||MW.g)return{msg:'다른 메뉴가 눌렸어. "취소"를 누르고 다시 해 볼까?',flash:['cancel']};
+    if(MW.time===T)return true;if(MW.time>T)return{msg:`시간이 너무 길어. ${mwT(T)}이 되어야 해. "취소"를 누르고 다시 맞춰 봐.`,flash:['cancel']};
+    const r=T-MW.time;return{msg:`${mwT(T)}이 되어야 해. 지금은 ${MW.time?mwT(MW.time):'0초'}야.`,flash:[r>=300?'m5':r>=60?'m1':'s10']}},
+   done:()=>mwRun(T)});
+  const open=(q)=>({t:'tap',v:'panel',k:'doorBtn',q,h:'조작부 맨 아래 하얀 네모 버튼을 누르면 문이 열려.',ok:'문이 열렸어!',done:()=>{MW.open=true;MW.end=false;MW.time=0;mwPaint()}});
+  const put=f=>({t:'drag',v:'inside',k:'cavity',obj:mwFood(f.f),label:f.n,q:`${f.n}을(를) 전자레인지 안에 넣어 줘.`,s:'끌어서 가운데 회전 접시 위에 놓아 봐.',h:'문이 열린 안쪽, 동그란 유리 접시 위야.',ok:'쏙!',done:()=>{MW.food=f.f;mwPaint()}});
+  const close={t:'tap',v:'full',k:'door',q:'문을 꼭 닫아 줘.\n문이 열려 있으면 작동하지 않아.',h:'왼쪽에 열려 있는 문을 눌러 봐.',ok:'문 닫기 완료!',done:()=>{MW.open=false;mwPaint()}};
+  const end=[open('띵! 다 됐어.\n문을 열어 줘.'),{t:'tap',v:'inside',k:'foodIn',q:'음식을 꺼내 줘.\n뜨거우니까 조심!',h:'회전 접시 위 음식을 눌러 봐.',ok:'맛있겠다!',done:()=>{MW.food=null;MW.end=false;mwPaint()}}];
+  round.forEach((sc,n)=>{
+   const tag=`[상황 ${n+1} / 3]\n`,first=st.length;
+   if(sc==='safe'){
+    const items=shuffle([...shuffle(MW_POOL.filter(i=>i.bin==='ok')).slice(0,3),...shuffle(MW_POOL.filter(i=>i.bin==='no')).slice(0,3)]);
+    st.push({t:'sort',q:'전자레인지에 넣어도 될까?\n나눠 담아 볼까?',s:'쇠로 된 것은 불꽃이 튀어서 위험해.',items,ok:'다 나눴어!',bins:[{b:'ok',label:'넣어도 돼요',svg:`<svg viewBox="0 0 120 80"><g transform="translate(20 0)">${MWI.mw_bowl}</g></svg>`},{b:'no',label:'넣으면 안 돼요',svg:'<svg viewBox="0 0 120 80"><circle cx="60" cy="40" r="30" fill="#fff" stroke="#e0483e" stroke-width="6"/><line x1="40" y1="60" x2="80" y2="20" stroke="#e0483e" stroke-width="6"/></svg>'}]});
+    st.push({t:'choice',v:'inside',q:'뚜껑 있는 국 그릇을 데울 거야.\n뚜껑은 어떻게 할까?',opts:['뚜껑을 살짝 열어 둬요','뚜껑을 꽉 닫아요','호일로 덮어요'],a:0,h:'안쪽 주의 스티커를 봐. 꽉 닫힌 그릇은 터질 수 있어.',popup:'맞아!\n꽉 닫으면 김이 빠지지 못해서 펑 터질 수 있어.\n뚜껑은 살짝 열어 두자.'});
+    const f={f:'soup',n:'국 그릇'};
+    st.push(open('이제 국을 데워 보자.\n먼저 문 열림 버튼을 눌러 줘.'),put(f),close);
+    st.push(autoSet('aHeat',2,'국'));
+    st.push(open('띵! 다 됐어.\n문을 열어 줘.'));
+    st.push({t:'choice',v:'inside',q:'데운 국 그릇은 아주 뜨거워.\n어떻게 꺼낼까?',opts:['행주나 주방 장갑으로 잡아요','맨손으로 빨리 잡아요','얼굴을 가까이 대고 꺼내요'],a:0,h:'뜨거운 그릇을 맨손으로 잡으면 데어.',ok:'안전하게!'});
+    st.push({t:'tap',v:'inside',k:'foodIn',q:'장갑을 끼고\n국 그릇을 꺼내 줘.',h:'회전 접시 위 그릇을 눌러 봐.',ok:'맛있겠다!',done:()=>{MW.food=null;MW.end=false;mwPaint()}});
+   }
+   if(sc==='time'){
+    const f=pk('time',[{f:'dosirak',n:'도시락',T:90,w:'점심 도시락을'},{f:'side',n:'반찬 통',T:70,w:'남은 반찬을'},{f:'potato',n:'고구마',T:360,w:'고구마 2개를'},{f:'tteok',n:'떡',T:40,w:'굳은 떡을'},{f:'pizza',n:'식은 피자',T:80,w:'식은 피자를'},{f:'rice',n:'밥그릇',T:130,w:'찬밥 한 그릇을'}]);
+    st.push(open(`${f.w} 데울 거야.\n먼저 문 열림 버튼을 눌러 줘.`),put(f),close);
+    st.push(setTime(f.T,`${f.w} ${mwT(f.T)} 데울 거야.\n시간을 맞춰 볼까?`));
+    st.push(...end);
+   }
+   if(sc==='quick'){
+    const f=pk('quick',[{f:'cocoa',n:'코코아 컵',w:'식은 코코아를'},{f:'milk',n:'우유 컵',w:'미지근한 우유를'}]);
+    st.push(open(`${f.w} 조금만 데울 거야.\n먼저 문 열림 버튼을 눌러 줘.`),put(f),close);
+    st.push({t:'tap',v:'panel',k:'start',q:'30초만 데우면 돼.\n"조리시작" 버튼 아래 작은 글씨를 봐!',h:'"데우기(+30초)"라고 써 있지? 시간을 안 맞추고 "조리시작"만 누르면 30초 데워져.',popup:'맞아!\n시간을 안 맞추고 "조리시작"만 한 번 누르면\n바로 30초 데워져.',done:()=>mwRun(30)});
+    st.push(...end);
+   }
+   if(sc==='auto'){
+    const a=pk('auto',[{f:'rice',n:'밥그릇',k:'aHeat',i:1,m:'밥'},{f:'milk',n:'우유 컵',k:'aHeat',i:3,m:'우유'},{f:'instant',n:'즉석밥',k:'aCook',i:2,m:'즉석밥'},{f:'egg',n:'계란찜 그릇',k:'aCook',i:1,m:'계란찜'},{f:'dumpling',n:'냉동만두',k:'frozen',i:2,m:'냉동만두'},{f:'pizza',n:'냉동피자',k:'frozen',i:3,m:'냉동피자'}]);
+    st.push(open(`${a.m}을(를) 자동 메뉴로 데울 거야.\n먼저 문 열림 버튼을 눌러 줘.`),put(a),close);
+    st.push(autoSet(a.k,a.i,a.m));
+    st.push(...end);
+   }
+   if(sc==='defrost'){
+    const g=pk('defrost',[{f:200},{f:300},{f:400}]).f;
+    const f={f:'meat',n:`냉동 고기 ${g}g`};
+    st.push(open(`꽁꽁 언 고기 ${g}g을 녹일 거야.\n먼저 문 열림 버튼을 눌러 줘.`),put(f),close);
+    st.push({t:'set',v:'panel',keys:KEYS,submitK:'start',q:`"해동" 버튼은 한 번 누를 때마다\n100g씩 올라가.\n${g}g을 맞추고 "조리시작"!`,s:`${g}g이 되려면 "해동"을 몇 번 눌러야 할까?`,h:'',ok:'해동 시작!',
+     check(){if(MW.menu||MW.time)return{msg:'다른 버튼이 눌렸어. "취소"를 누르고 다시 해 볼까?',flash:['cancel']};
+      if(MW.g===g)return true;if(MW.g>g)return{msg:`너무 많이 눌렀어. ${g}g이 되어야 해. "취소"를 누르고 다시!`,flash:['cancel']};
+      return{msg:`${g}g이 되어야 해. 지금은 ${MW.g}g이야. "해동"은 한 번에 100g씩이야.`,flash:['defrost']}},
+     done:()=>mwRun(g)});
+    st.push(...end);
+   }
+   if(sc==='cancel'){
+    const f=pk('cancel',[{f:'tteok',n:'떡',T:40},{f:'side',n:'반찬 통',T:60},{f:'dosirak',n:'도시락',T:100}]);
+    st.push(open(`${f.n}을(를) 데울 거야.\n먼저 문 열림 버튼을 눌러 줘.`),put(f),close);
+    st.push({t:'tap',v:'panel',k:'cancel',pre:()=>{MW.time=300;mwPaint()},q:`앗! 누가 5분을 눌러 놨어.\n${f.n}은(는) ${mwT(f.T)}만 데우면 돼.\n먼저 잘못된 시간을 지워 줘.`,h:'빨간 "취소" 버튼을 누르면 맞춰 둔 시간이 지워져.',ok:'시간이 지워졌어!',done:()=>{MW.time=0;mwPaint()}});
+    st.push(setTime(f.T,`이제 ${mwT(f.T)}을 맞추고\n"조리시작"을 눌러 줘.`));
+    st.push(...end);
+   }
+   const fs=st[first];fs.q=tag+fs.q;const p0=fs.pre;fs.pre=()=>{if(n>0){mwReset();mwPaint();toast(`다음 상황!\n${n+1} / 3`)}if(p0)p0()};
+  });
+  function autoSet(k,i,m){const mm=MW_MENU[k];
+   return{t:'set',v:'panel',keys:KEYS,submitK:'start',q:`${m}은(는) 자동 메뉴가 있어.\n버튼 옆 목록에서 "${m}"을(를) 찾아 봐.`,s:`"${m}"이 몇 번인지 보고,\n그 버튼을 그 횟수만큼 누른 다음 "조리시작"!`,h:'',ok:'자동으로 데워져!',
+    check(){if(MW.time||MW.g)return{msg:'시간 버튼이 눌렸어. "취소"를 누르고 다시 해 볼까?',flash:['cancel']};
+     if(MW.menu&&MW.menu.k===k&&MW.menu.n===i)return true;
+     return{msg:`"${m}"은(는) "${mm.t}" ${i}번이야. "${mm.t}" 버튼을 ${i}번 눌러야 해.`,flash:[k]}},
+    done:()=>mwRun(120)}}
+  return st;
+ }
+};
+
+/* =====================================================================
+   엔진
+   ===================================================================== */
+const DEVS=[WASHER,DRYER,AIRCON,PRINTER,SHREDDER,MICROWAVE];
+const ICONS={
+ washer:`<svg viewBox="0 0 120 120"><rect x="16" y="10" width="88" height="104" rx="16" fill="#fff" stroke="#9fb3c8" stroke-width="4"/><line x1="16" y1="34" x2="104" y2="34" stroke="#c4d4e3" stroke-width="3"/><rect x="24" y="17" width="24" height="10" rx="4" fill="#dfe8f1"/><circle cx="80" cy="22" r="6" fill="#3a4252"/><circle cx="60" cy="72" r="30" fill="#4b74b0" stroke="#c4d4e3" stroke-width="5"/><path d="M40 78 q10 -8 20 0 q10 8 20 0" stroke="#bfe4fb" stroke-width="4" fill="none"/><circle cx="50" cy="62" r="5" fill="#fff" opacity=".6"/></svg>`,
+ dryer:`<svg viewBox="0 0 120 120"><rect x="16" y="10" width="88" height="104" rx="16" fill="#fff" stroke="#9fb3c8" stroke-width="4"/><line x1="16" y1="34" x2="104" y2="34" stroke="#c4d4e3" stroke-width="3"/><rect x="24" y="17" width="24" height="10" rx="4" fill="#dfe8f1"/><circle cx="80" cy="22" r="6" fill="#3a4252"/><circle cx="60" cy="72" r="30" fill="#8a74d4" stroke="#c4d4e3" stroke-width="5"/><path d="M48 84 q-6 -8 0 -16 q6 -8 0 -16 M60 86 q-6 -8 0 -16 q6 -8 0 -16 M72 84 q-6 -8 0 -16 q6 -8 0 -16" stroke="#ffd4c4" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+ aircon:`<svg viewBox="0 0 120 120"><rect x="14" y="10" width="92" height="100" rx="18" fill="#fff" stroke="#9fb3c8" stroke-width="4"/><rect x="24" y="22" width="72" height="44" rx="8" fill="#eef4fb" stroke="#c4d4e3" stroke-width="2"/><circle cx="60" cy="44" r="16" fill="#f6a14b"/><circle cx="31" cy="44" r="8" fill="#e8573f"/><circle cx="89" cy="44" r="8" fill="#7f97cf"/><text x="60" y="49" text-anchor="middle" font-size="13" fill="#fff">24°</text><path d="M54 80 l6 -6 l6 6 M54 98 l6 6 l6 -6" stroke="#4a5568" stroke-width="3" fill="none"/><text x="60" y="94" text-anchor="middle" font-size="10" fill="#4a5568">OK</text><path d="M95 84 a7 7 0 1 0 0 0" stroke="#4a5568"/><circle cx="92" cy="90" r="6" fill="none" stroke="#4a5568" stroke-width="2.5"/></svg>`,
+ printer:`<svg viewBox="0 0 120 120"><path d="M30 10 H96 L100 26 H26Z" fill="#3a3e45"/><rect x="26" y="26" width="74" height="10" fill="#2e3138"/><rect x="26" y="36" width="44" height="26" fill="#1b1d21"/><rect x="72" y="34" width="34" height="24" rx="3" fill="#26292e"/><rect x="75" y="37" width="28" height="14" fill="#4f86c6"/><circle cx="96" cy="55" r="3" fill="#3fb3e6"/><rect x="26" y="62" width="74" height="50" rx="4" fill="#3a3e45"/><rect x="30" y="70" width="66" height="16" rx="2" fill="#33373e"/><rect x="50" y="76" width="26" height="4" rx="2" fill="#d9dee5"/><rect x="30" y="90" width="66" height="16" rx="2" fill="#33373e"/><rect x="50" y="96" width="26" height="4" rx="2" fill="#d9dee5"/><rect x="34" y="44" width="16" height="12" fill="#fff"/></svg>`,
+ shredder:`<svg viewBox="0 0 120 120"><rect x="20" y="24" width="80" height="90" rx="10" fill="#efe9da" stroke="#c9bfa6" stroke-width="3"/><path d="M22 66 Q22 22 60 20 Q98 22 98 66 Z" fill="#5a5f66"/><circle cx="48" cy="42" r="6" fill="#f5f6f7"/><circle cx="60" cy="42" r="7" fill="#f5f6f7"/><circle cx="72" cy="42" r="6" fill="#f5f6f7"/><rect x="30" y="58" width="60" height="6" rx="3" fill="#26292e"/><rect x="46" y="4" width="28" height="40" fill="#fff" stroke="#9fb3c8" stroke-width="2" transform="translate(0 8)"/><path d="M36 76 v24 M44 76 v28 M52 76 v22 M60 76 v30 M68 76 v24 M76 76 v26 M84 76 v22" stroke="#a99bd6" stroke-width="3"/></svg>`,
+ microwave:`<svg viewBox="0 0 120 120"><rect x="8" y="26" width="104" height="72" rx="10" fill="#fff" stroke="#c9d1da" stroke-width="3"/><rect x="16" y="34" width="66" height="56" rx="5" fill="#3a3f46"/><ellipse cx="49" cy="80" rx="24" ry="5" fill="#ffd66b" opacity=".5"/><path d="M36 76 Q49 58 62 76Z" fill="#f2b84b"/><rect x="86" y="34" width="20" height="10" rx="2" fill="#1d1f23"/><text x="96" y="42" text-anchor="middle" font-size="7" fill="#ff5a4a">1:30</text>${[50,60,70].map(y=>`<rect x="88" y="${y}" width="16" height="6" rx="2" fill="#e6eaee"/>`).join('')}<rect x="88" y="80" width="16" height="8" rx="2" fill="#bcd6ff"/></svg>`};
+let D=null,M={},cur=[0,0,700,800],camA=0;
+function cam(v){const to=D.VIEW[v],from=cur.slice(),t0=performance.now(),id=++camA;const svg=$('#wm');
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const f=now=>{if(id!==camA)return;let p=reduce?1:Math.min(1,(now-t0)/650);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;cur=from.map((a,i)=>a+(to[i]-a)*e);svg.setAttribute('viewBox',cur.join(' '));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function home(){
+ hush();D=null;$('#homeV').classList.remove('hidden');$('#playV').classList.add('hidden');$('#homeB').style.display='none';$('#ttl').textContent='🐹 혼자서도 척척!';$('#dots').innerHTML='';$('#modal').classList.remove('on');
+ $('#hmas').innerHTML=mascot('happy');
+ $('#devs').innerHTML=DEVS.map(d=>{const b=LS.get('ppg-best-'+d.id)||0;return `<button class="dev" data-id="${d.id}">${ICONS[d.icon]}<div class="n">${d.name}</div><div class="b">${'★'.repeat(b)}</div></button>`}).join('');
+ document.querySelectorAll('.dev').forEach(b=>b.onclick=()=>openDev(b.dataset.id));
+}
+function openDev(id){D=DEVS.find(d=>d.id===id);$('#homeV').classList.add('hidden');$('#playV').classList.remove('hidden');$('#homeB').style.display='';$('#ttl').textContent=`🐹 ${D.name} 연습`;$('#wm').setAttribute('aria-label',D.name+' 그림');start()}
+function start(mode){
+ D.draw();D.reset();cur=D.VIEW.full.slice();$('#wm').setAttribute('viewBox',cur.join(' '));
+ if(D.modes&&typeof mode!=='string'){M={steps:[],n:0,wrong:0,ws:0,busy:true};dots();$('#q').textContent='무엇을 연습해 볼까?';$('#s').textContent='';$('#side').innerHTML='';say('무엇을 연습해 볼까?');modal('무엇을 연습해 볼까?',D.modes.map(x=>[x.label,()=>start(x.k)]),'happy');return}
+ M={steps:null,n:0,wrong:0,ws:0,busy:false};M.steps=D.build(mode);show();
+}
+function dots(){$('#dots').innerHTML=M.steps.map((_,i)=>`<span class="dot ${i<M.n?'done':i===M.n?'now':''}"></span>`).join('')}
+function show(){
+ const st=M.steps[M.n];M.ws=0;M.busy=false;if(st.pre)st.pre();if(st.make)st.make(st);
+ dots();setMood('happy');$('#toast').classList.remove('on');
+ $('#q').textContent=st.q;$('#s').textContent=st.s||'';$('#hint').className='hint';
+ const side=$('#side');side.innerHTML='';const over=$('#over');over.className='over';over.innerHTML='';
+ document.querySelectorAll('#wm .flash').forEach(x=>x.classList.remove('flash'));
+ if(st.v)cam(st.v);
+ say(st.q+' '+(st.s||''));
+ $('#wm').onclick=null;
+ if(st.t==='tap')$('#wm').onclick=e=>tap(e,st);
+ if(st.t==='choice'){side.innerHTML=`<div class="opts">${st.opts.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div>`;side.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.j,b,st))}
+ if(st.t==='set')setStep(st);
+ if(st.t==='drag')dragStep(st);
+ if(st.t==='sort')sortStep(st);
+ if(st.t==='pour')pourStep(st);
+}
+function hit(k){const a=[...document.querySelectorAll(`#wm [data-k="${k}"]`)];return a.find(visible)||a[0]}
+function visible(g){let el=g;while(el&&el.id!=='wm'){if(el.style&&el.style.display==='none')return false;el=el.parentNode}return true}
+function tap(e,st){
+ if(M.busy)return;const g=e.target.closest('[data-k]');if(g&&!visible(g))return;const k=g&&g.dataset.k;
+ if(k===st.k){markAt(e.clientX,e.clientY,true);right(st);return}
+ markAt(e.clientX,e.clientY,false);const n=k&&D.names(k);
+ wrong(st,n?`앗, 그건 "${n}"${iya(n)}.`:'',()=>hit(st.k).classList.add('flash'));
+}
+function choose(j,b,st){if(M.busy)return;if(j===st.a){b.classList.add('yes');right(st);return}b.classList.add('no');b.disabled=true;wrong(st,'',()=>$(`.opt[data-j="${st.a}"]`).classList.add('flash'))}
+function setStep(st){
+ if(!st.submitK){$('#side').innerHTML='<div class="dock"><button class="big" id="doneB">✔ 다 됐어!</button></div>';$('#doneB').onclick=()=>submit(st)}
+ $('#wm').onclick=e=>{if(M.busy)return;const g=e.target.closest('[data-k]');if(!g||!visible(g))return;const k=g.dataset.k;
+  if(st.submitK&&k===st.submitK){submit(st,e);return}
+  if(st.keys.includes(k)){D.press(k);g.classList.remove('flash')}
+  else{markAt(e.clientX,e.clientY,false);const n=D.names(k);const h=$('#hint');h.textContent=`💡 그건 "${n}"${iya(n)}. 지금은 다른 버튼을 써야 해.`;h.className='hint on'}};
+}
+function submit(st,e){
+ if(M.busy)return;const r=st.check();
+ if(r===true){if(e)markAt(e.clientX,e.clientY,true);right(st);return}
+ if(e)markAt(e.clientX,e.clientY,false);
+ wrong(st,r.msg,()=>(r.flash||[]).forEach(k=>{const el=hit(k);if(el)el.classList.add('flash')}),true);
+}
+function wrong(st,pre,flash,setMode){
+ M.ws++;M.wrong++;sBad();setMood('oops','tilt');
+ const h=$('#hint');let msg;
+ if(setMode){if(M.ws>=2)flash();msg=(M.ws>=2?'👉 ':'💡 ')+pre+(M.ws>=2?' 반짝이는 버튼을 눌러 봐!':'')}
+ else if(M.ws===1)msg='💡 '+(pre?pre+' ':'')+st.h;else{flash();msg='👉 '+(pre?pre+' ':'')+'반짝반짝 빛나는 곳을 눌러 봐!'}
+ h.textContent=msg;h.className='hint';void h.offsetWidth;h.className='hint on';say(msg);
+ setTimeout(()=>{if(!M.busy)setMood('think')},900);
+}
+function right(st){
+ M.busy=true;sOk();setMood('ok','hop');if(st.done)st.done();
+ document.querySelectorAll('#wm .flash,.flash').forEach(x=>x.classList.remove('flash'));
+ if(st.popup){say(st.popup);modal(st.popup,[['확인',next]]);return}
+ hush();toast('✨ '+(st.ok||'딩동댕!'),true);setTimeout(next,1100);
+}
+function next(){M.n++;if(M.n>=M.steps.length)finish();else show()}
+function modal(txt,btns,mood){$('#mmas').innerHTML=mascot(mood||'ok');$('#mtxt').textContent=txt;$('#mbtn').innerHTML=btns.map((b,i)=>`<button class="big ${i?'y':''}" data-i="${i}">${b[0]}</button>`).join('');$('#mbtn').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#modal').classList.remove('on');btns[+b.dataset.i][1]()});$('#modal').classList.add('on')}
+function finish(){
+ sDone();dots();const w=M.wrong,stars=w===0?3:w<=3?2:1;
+ const k='ppg-best-'+D.id;LS.set(k,Math.max(LS.get(k)||0,stars));
+ say(`와아, ${D.done} 정말 잘했어.`);
+ modal(`${D.done}\n${'⭐'.repeat(stars)}\n틀린 횟수 ${w}번`,[['🔁 다시 하기',start],['🏠 다른 기기',home]],'ok');
+}
+
+/* 끌어다 놓기 */
+function dragStep(st){
+ const side=$('#side');side.innerHTML=`<div class="dock"><button class="basket" id="bk" aria-label="${st.label}">${st.obj}${st.label}</button></div>`;
+ const bk=$('#bk'),tg=()=>[hit(st.k)];
+ const ok=(x,y)=>{bk.style.transition='transform .35s ease-in,opacity .35s';bk.style.transform+=' scale(.2)';bk.style.opacity='0';markAt(x,y,true);right(st)};
+ draggable(bk,tg,(el,t,ev)=>{ok(ev.clientX,ev.clientY);return true},el=>{el.classList.add('sel');sPop();$('#wm').onclick=e=>{const g=e.target.closest('[data-k]');if(g&&g.dataset.k===st.k){$('#wm').onclick=null;ok(e.clientX,e.clientY)}else{markAt(e.clientX,e.clientY,false);wrong(st,'',()=>{hit(st.k).classList.add('flash');bk.classList.add('flash')})}}});
+ bk.addEventListener('pointerup',()=>{setTimeout(()=>{if(!M.busy&&bk.style.transform===''&&!bk.classList.contains('sel')){wrong(st,'',()=>hit(st.k).classList.add('flash'))}},30)});
+}
+
+/* 나누기 */
+function sortStep(st){
+ const over=$('#over');over.classList.add('on');const items=st.items,cols=st.bins.length;
+ over.innerHTML=`<style>.bins{display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:8px;width:100%}.bin{border:4px dashed #b6d6ec;border-radius:26px;padding:8px;text-align:center;font-size:clamp(17px,2.3vw,23px);min-height:118px;background:#f6fbff}.bin svg.bk{width:66px;display:block;margin:0 auto}.bin.hover{border-color:#ffcf33;background:#fff8dc}.bin .in{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.bin .in svg{width:24px}.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.it{border:0;background:#fff;border-radius:22px;padding:6px 4px 8px;box-shadow:0 5px 0 #cfe3f1;touch-action:none;font-size:clamp(15px,2vw,19px);transition:transform .35s cubic-bezier(.3,1.5,.6,1)}.it svg{width:min(58px,100%);display:block;margin:0 auto}.it.drag{transition:none;z-index:50;position:relative}.it.sel{outline:5px solid var(--yel)}.it.flash{animation:glow .9s infinite}.bin.flash{animation:glow .9s infinite}</style>
+ <div class="bins">${st.bins.map(b=>`<div class="bin" data-b="${b.b}">${b.svg.replace('<svg','<svg class="bk"')}${b.label}<div class="in"></div></div>`).join('')}</div>
+ <div class="items">${items.map(i=>`<button class="it" data-id="${i.id}">${cloth(i.k,i.c,i.s)}${i.n}</button>`).join('')}</div>`;
+ const bins=()=>[...over.querySelectorAll('.bin')];let sel=null,left=items.length;
+ const put=(el,b,x,y)=>{const it=items.find(i=>i.id===el.dataset.id);
+  if(it.bin===b.dataset.b){sOk();markAt(x,y,true);b.querySelector('.in').insertAdjacentHTML('beforeend',cloth(it.k,it.c,it.s));el.remove();sel=null;M.ws=0;$('#hint').className='hint';over.querySelectorAll('.flash').forEach(f=>f.classList.remove('flash'));left--;
+   if(left===0){right({ok:st.ok})}else{setMood('ok','hop');hush()}return true}
+  markAt(x,y,false);el.style.transform='';el.classList.remove('sel');sel=null;
+  wrong({h:it.h},'',()=>{el.classList.add('flash');over.querySelector(`.bin[data-b="${it.bin}"]`).classList.add('flash')});return true};
+ over.querySelectorAll('.it').forEach(el=>draggable(el,bins,(e,b,ev)=>put(e,b,ev.clientX,ev.clientY),e=>{over.querySelectorAll('.it').forEach(x=>x.classList.remove('sel'));e.classList.add('sel');sel=e;sPop()}));
+ bins().forEach(b=>b.addEventListener('click',ev=>{if(sel&&!M.busy)put(sel,b,ev.clientX,ev.clientY)}));
+}
+
+/* 따르기 */
+function pourStep(st){
+ const over=$('#over');over.classList.add('on');const det=st.kind==='det';
+ const target=det?50:72,tol=det?8:6;let lvl=0,hold=false,raf=0,last=0,done=false,speed=22;
+ over.innerHTML=`<style>.cup{position:relative;width:min(230px,60%);aspect-ratio:3/4}.cup svg{width:100%;height:100%}.pbtn{border:0;border-radius:30px;font-size:28px;padding:20px 44px;background:var(--yel);box-shadow:0 7px 0 #e0b93a;touch-action:none}.pbtn.on{transform:translateY(5px);box-shadow:0 2px 0 #e0b93a}.again{border:0;background:#fff;border-radius:18px;font-size:22px;padding:12px 24px;box-shadow:0 4px 0 #cfe3f1;visibility:hidden}.again.flash{animation:glow .9s infinite;background:#fff6cf}.pbtn:disabled{cursor:not-allowed}#tline.lflash{animation:lf .9s infinite}@keyframes lf{50%{stroke-width:9}}</style>
+ <div style="font-size:24px">${det?'🧴 액체세제 뚜껑':'🌸 섬유유연제 칸'}</div>
+ <div class="cup"><svg viewBox="0 0 150 200"><defs><clipPath id="cc"><path d="${det?'M25 30 L35 185 Q75 195 115 185 L125 30 Z':'M20 20 H130 V185 Q75 195 20 185 Z'}"/></clipPath></defs>
+  <path d="${det?'M25 30 L35 185 Q75 195 115 185 L125 30 Z':'M20 20 H130 V185 Q75 195 20 185 Z'}" fill="${det?'#f2f6fb':'#e6f0ff'}" stroke="${det?'#7fa7d6':'#6f9fdc'}" stroke-width="5"/>
+  <rect id="liq" x="0" y="190" width="150" height="0" fill="${det?'#5ec2ff':'#c9a4ff'}" opacity=".85" clip-path="url(#cc)"/>
+  <line id="tline" x1="${det?18:12}" x2="${det?132:138}" y1="${190-1.6*target}" y2="${190-1.6*target}" stroke="${det?'#f0627a':'#2b3550'}" stroke-width="4" stroke-dasharray="${det?'0':'8 5'}"/>
+  <text x="75" y="${184-1.6*target}" text-anchor="middle" font-size="15" fill="${det?'#f0627a':'#2b3550'}" font-family="Jua">${det?'여기까지':'MAX'}</text>
+ </svg></div>
+ <button class="pbtn" id="pb">${det?'🧴':'🌸'} 꾹 눌러서 따르기</button><button class="again" id="ag">🔁 비우고 다시</button>`;
+ const liq=$('#liq'),pb=$('#pb'),ag=$('#ag');
+ const draw=()=>{const h=Math.min(lvl,100)*1.6;liq.setAttribute('y',190-h);liq.setAttribute('height',h)};
+ const loop=t=>{if(!hold)return;const dt=last?(t-last)/1000:0;last=t;lvl+=dt*speed;draw();if(lvl>=100){stop()}else raf=requestAnimationFrame(loop)};
+ const startP=e=>{if(done||M.busy)return;e.preventDefault();hold=true;last=0;pb.classList.add('on');raf=requestAnimationFrame(loop);tone([[500,.05]])};
+ const stop=()=>{if(!hold)return;hold=false;pb.classList.remove('on');cancelAnimationFrame(raf);
+  if(Math.abs(lvl-target)<=tol){done=true;right(st)}
+  else if(lvl>target){
+   M.ws++;M.wrong++;sBad();setMood('oops','tilt');
+   ag.style.visibility='visible';pb.disabled=true;pb.style.opacity='.45';
+   const line=det?'빨간 선':'MAX 선';let msg;
+   if(M.ws===1)msg=`💡 앗, 너무 많아! ${line}을 넘었어.\n"🔁 비우고 다시" 버튼을 누르고 다시 해 보자.`;
+   else{ag.classList.add('flash');$('#tline').classList.add('lflash');speed=11;msg=`👉 반짝이는 "🔁 비우고 다시" 버튼을 눌러 봐.\n이번엔 천천히 나올 거야. ${line}에 닿으면 바로 손을 떼!`}
+   const h=$('#hint');h.textContent=msg;h.className='hint';void h.offsetWidth;h.className='hint on';say(msg);
+  }else{setMood('think');const h=$('#hint');h.textContent='💧 조금만 더! 다시 꾹 눌러 봐.';h.className='hint on';say('조금만 더! 다시 꾹 눌러 봐.')}};
+ pb.addEventListener('pointerdown',startP);['pointerup','pointerleave','pointercancel'].forEach(ev=>pb.addEventListener(ev,stop));
+ ag.onclick=()=>{lvl=0;draw();ag.style.visibility='hidden';ag.classList.remove('flash');pb.disabled=false;pb.style.opacity='';const h=$('#hint');h.textContent='🔁 다 비웠어! 다시 꾹 눌러서 따라 보자.';h.className='hint on';say('다 비웠어! 다시 꾹 눌러서 따라 보자.')};
+}
+
+$('#say').onclick=()=>{const st=M.steps&&M.steps[M.n];if(st)say(st.q+' '+(st.s||''))};
+$('#homeB').onclick=home;
+$('#vc').onclick=()=>{loadVoices();if(!VOICES.length){toast('이 기기에는\n한국어 목소리가 없어요');return}VI=(VI+1)%VOICES.length;LS.set('ppg-voice',VOICES[VI].name);toast('🗣️ '+VOICES[VI].name.replace(/Microsoft |Google /,'').slice(0,28));const was=sound;sound=true;say('안녕! 나는 살림이야.');sound=was};
+$('#snd').onclick=()=>{sound=!sound;$('#snd').textContent=sound?'🔊':'🔇';if(!sound)hush()};
+/*DBG*/
+home();
+}
+</script>
+<style>
+.airflow path{stroke-dasharray:14 10;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-48}}
+.pageIn{animation:pin .45s both}
+@keyframes pin{0%{transform:translateY(-50px);opacity:0}100%{transform:none;opacity:1}}
+.blink{animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.2}}
+#flap{transition:transform .5s}
+#sheet{transition:transform .4s,opacity .4s}#sheet[data-st=none]{display:none}#sheet[data-st=feed]{transform:translateY(130px);opacity:0;transition:transform 1.3s ease-in,opacity .6s .9s}#sheet[data-st=half]{transform:translateY(60px)}#sheet[data-st=slow]{transform:translateY(100px);transition:transform 8s linear}
+.spinR{animation:rot 1s linear infinite}
+#foodIn.wob>g{animation:wob .5s ease-in-out infinite alternate}@keyframes wob{to{transform:translate(214px,452px) scale(1.3)}}
+</style>
+</body>
+</html>
